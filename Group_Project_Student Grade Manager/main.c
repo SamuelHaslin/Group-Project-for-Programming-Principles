@@ -1,0 +1,42 @@
+#include<stdio.h>
+#include "main.h"
+int main()
+{
+	int choice;
+	do
+	{
+		displayMenu();
+		choice = getMenuChoice();
+		switch (choice)
+		{
+		case 1 :
+			printf("Add a new student selected \n");
+			break;
+		case 2 :
+			printf("Remove a sudent selected \n");
+			break;
+		case 3 :
+			printf("Search for a student selected \n");
+			break;
+		case 4:
+			printf("Record student grade selected \n");
+			break;
+		case 5 :
+			printf("Calculate the student average selected \n");
+			break;
+		case 6 :
+			printf("display all students and grades selected \n");
+			break;
+		case 7 :
+			printf("update  student information selected \n");
+			break;
+		case 8 :
+			printf("Exiting student grade manager \n");
+			break;
+		default :
+			printf("Invalid choice entered \n");
+			break;
+		}
+	} while (choice != 8);
+	return 0;
+}
