@@ -50,37 +50,12 @@ void addStudent(void)
 	printf("Enter Last name: ");
 	scanf_s("%49s", student.lastName, (unsigned)sizeof(student.lastName));
 
-    int ageResult;
+    
 
-    do
-    {
-        printf("Enter Student Age: ");
-
-        ageResult = scanf_s("%d", &student.age);
-
-        if (ageResult != 1)
-        {
-            printf("Invalid age! Please enter numbers only.\n");
-
-            // Clear invalid input from the input value storage
-            int ch;
-            while ((ch = getchar()) != '\n' && ch != EOF)
-            {
-            }
-        }
-        else if (student.age < 1 || student.age > 120)
-        {
-            printf("Invalid age! Please enter an age between 1 and 120.\n");
-            ageResult = 0;
-        }
-
-    } while (ageResult != 1);
-
-	fprintf(stdPtr, "%d %s %s %d\n",
-		student.studentID,
-		student.firstName,
-		student.lastName,
-		student.age);
+    fprintf(stdPtr, "%d %s %s\n",
+        student.studentID,
+        student.firstName,
+        student.lastName);
 
 	printf("\nStudent registered successfully");
 
@@ -155,11 +130,10 @@ void removeStudent(void)
         found = 0;
 
         // Read student records from the original file
-        while (fscanf_s(stdPtr, "%d %49s %49s %d",
+        while (fscanf_s(stdPtr, "%d %49s %49s",
             &student.studentID,
             student.firstName, (unsigned)sizeof(student.firstName),
-            student.lastName, (unsigned)sizeof(student.lastName),
-            &student.age) == 4)
+            student.lastName, (unsigned)sizeof(student.lastName)) == 3)
         {
             if (student.studentID == searchID)
             {
@@ -168,11 +142,10 @@ void removeStudent(void)
             }
 
             // Copy students that are not being deleted
-            fprintf(tempPtr, "%d %s %s %d\n",
+            fprintf(tempPtr, "%d %s %s\n",
                 student.studentID,
                 student.firstName,
-                student.lastName,
-                student.age);
+                student.lastName);
         }
 
         fclose(stdPtr);
