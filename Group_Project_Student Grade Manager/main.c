@@ -1,5 +1,6 @@
 #include<stdio.h>
 #include "main.h"
+#include "student.h"
 int main()
 {
 	int choice;
@@ -11,9 +12,11 @@ int main()
 		{
 		case 1 :
 			printf("Add a new student selected \n");
+			addStudent();
 			break;
 		case 2 :
 			printf("Remove a sudent selected \n");
+			removeStudent();
 			break;
 		case 3 :
 			printf("Search for a student selected \n");
