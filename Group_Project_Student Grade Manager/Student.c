@@ -12,7 +12,7 @@ void addStudent(void)
 
 	if ((err != 0) || (stdPtr == NULL))
 	{
-		printf("Memory Allocation Failed");
+		printf("Unable to open the file");
 		return;
 	}
 	else
