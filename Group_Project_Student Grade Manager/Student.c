@@ -4,63 +4,75 @@
 #include "main.h"
 #include "student.h"
 
+int studentIDExists(FILE* stdPtr, int searchID)
+{
+    struct Student student;
+
+    rewind(stdPtr);
+
+    while (fscanf_s(stdPtr, "%d %49s %49s",
+        &student.studentID,
+        student.firstName, (unsigned)sizeof(student.firstName),
+        student.lastName, (unsigned)sizeof(student.lastName)) == 3)
+    {
+        if (student.studentID == searchID)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
 void addStudent(void)
 {
-    
-	FILE* stdPtr = NULL;
-	errno_t err = fopen_s(&stdPtr, "students.txt", "a+");
+    FILE* stdPtr = NULL;
 
-	if ((err != 0) || (stdPtr == NULL))
-	{
-		printf("Unable to open the file");
-		return;
-	}
-	else
-	{
-		printf("Student File opened successfully\n");
-	}
-	
-    //It creates a structure for the students
-	struct Student student;
+    errno_t err = fopen_s(&stdPtr, "students.txt", "a+");
 
-    //A variable responsible for verifing a valid input for the student id
-    int inputResult;
+    if (err != 0 || stdPtr == NULL)
+    {
+        printf("Unable to open student file.\n");
+        return;
+    }
+
+    struct Student student;
+    int exists;
+
+    printf("\n===== STUDENT REGISTRATION =====\n");
+
+    // Check for duplicate Student ID
     do
     {
-        printf("\nEnter Student ID (numbers only): ");
+        printf("Enter Student ID: ");
+        scanf_s("%d", &student.studentID);
 
-        inputResult = scanf_s("%d", &student.studentID);
+        exists = studentIDExists(stdPtr, student.studentID);
 
-        //Checks if the input is invalid
-        if (inputResult != 1)
+        if (exists)
         {
-            printf("Invalid Student ID! Please enter numbers only.\n");
-
-            // It clears invalid input from the input result storage
-            int ch;
-            while ((ch = getchar()) != '\n' && ch != EOF)
-            {
-            }
+            printf("This Student ID already exists! Try another ID.\n");
         }
-        //Continues to run until the user enters a valid number
-    } while (inputResult != 1);
-	
-	printf("Enter First name: ");
-	scanf_s("%49s", student.firstName, (unsigned)sizeof(student.firstName));
 
-	printf("Enter Last name: ");
-	scanf_s("%49s", student.lastName, (unsigned)sizeof(student.lastName));
+    } while (exists);
 
-    
+    // Collect student information
+    printf("Enter First name: ");
+    scanf_s("%49s", student.firstName,
+        (unsigned)sizeof(student.firstName));
 
+    printf("Enter Last name: ");
+    scanf_s("%49s", student.lastName,
+        (unsigned)sizeof(student.lastName));
+
+    // Save student information
     fprintf(stdPtr, "%d %s %s\n",
         student.studentID,
         student.firstName,
         student.lastName);
 
-	printf("\nStudent registered successfully");
+    printf("\nStudent registered successfully!\n");
 
-	fclose(stdPtr);
+    fclose(stdPtr);
 }
 
 
@@ -72,44 +84,17 @@ void removeStudent(void)
     struct Student student;
 
     int searchID;
-    int found = 0;
-    int inputResult;
-
-    //The part of removing a student
-    printf("\n===== REMOVE STUDENT =====\n");
+    int found;
 
     do
     {
-        printf("\nEnter Student ID (0 to cancel): ");
+        found = 0;
 
-        inputResult = scanf_s("%d", &searchID);
+        printf("\n===== REMOVE STUDENT =====\n");
+        printf("Enter Student ID to remove: ");
+        scanf_s("%d", &searchID);
 
-        if (inputResult != 1)
-        {
-            printf("Invalid Student ID! Enter numbers only.\n");
-
-            int ch;
-
-            while ((ch = getchar()) != '\n' && ch != EOF)
-            {
-            }
-
-            continue;
-        }
-
-        if (searchID < 0)
-        {
-            printf("Student ID cannot be negative.\n");
-            continue;
-        }
-
-        if (searchID == 0)
-        {
-            printf("Student removal cancelled.\n");
-            return;
-        }
-
-        // Open the existing student file in read mood only
+        // Open the original student file
         errno_t err = fopen_s(&stdPtr, "students.txt", "r");
 
         if (err != 0 || stdPtr == NULL)
@@ -118,7 +103,7 @@ void removeStudent(void)
             return;
         }
 
-        // Creates a temporary file for the student's removal
+        // Create temporary file
         err = fopen_s(&tempPtr, "students_temp.txt", "w");
 
         if (err != 0 || tempPtr == NULL)
@@ -128,9 +113,7 @@ void removeStudent(void)
             return;
         }
 
-        found = 0;
-
-        // Read student records from the original file
+        // Read student records
         while (fscanf_s(stdPtr, "%d %49s %49s",
             &student.studentID,
             student.firstName, (unsigned)sizeof(student.firstName),
@@ -149,34 +132,32 @@ void removeStudent(void)
                 student.lastName);
         }
 
+        // Close both files
         fclose(stdPtr);
         fclose(tempPtr);
 
-        // Check whether the student was found
+        // Check whether student was found
         if (found == 0)
         {
-            printf("Student ID not found.\n");
+            printf("Student ID not found. Please try again.\n");
             remove("students_temp.txt");
         }
 
     } while (found == 0);
 
-    // Replace the original file
+    // Replace original file
     if (remove("students.txt") != 0)
     {
-        printf("Unable to replace the original student file.\n");
+        printf("Unable to remove original student file.\n");
         remove("students_temp.txt");
         return;
     }
 
-    //This rename the temporary file with the original student file
     if (rename("students_temp.txt", "students.txt") != 0)
     {
         printf("Unable to rename temporary file.\n");
-        printf("Your updated records are in students_temp.txt.\n");
         return;
     }
 
-    //Prints the student that has been deleted successfully
-    printf("Student removed successfully!\n");
+    printf("\nStudent removed successfully!\n");
 }

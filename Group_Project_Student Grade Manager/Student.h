@@ -1,5 +1,5 @@
 #pragma once
-
+#include<stdio.h>
 struct Student
 {
     int studentID;
@@ -9,3 +9,4 @@ struct Student
 
 void addStudent(void);
 void removeStudent(void);
+int studentIDExists(FILE* stdPtr, int searchID);
