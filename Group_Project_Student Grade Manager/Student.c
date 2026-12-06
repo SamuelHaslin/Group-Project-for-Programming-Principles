@@ -4,7 +4,6 @@
 #include "main.h"
 #include "student.h"
 
-
 void addStudent(void)
 {
     

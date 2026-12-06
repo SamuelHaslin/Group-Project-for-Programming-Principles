@@ -139,11 +139,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="grading.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="menu.c" />
     <ClCompile Include="student.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="grading.h" />
     <ClInclude Include="main.h" />
   </ItemGroup>
   <ItemGroup>

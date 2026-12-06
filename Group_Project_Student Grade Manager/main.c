@@ -1,6 +1,8 @@
 #include<stdio.h>
 #include "main.h"
 #include "student.h"
+#include "grading.h"
+
 int main()
 {
 	int choice;
@@ -23,6 +25,7 @@ int main()
 			break;
 		case 4:
 			printf("Record student grade selected \n");
+			EnterGrades(); 
 			break;
 		case 5 :
 			printf("Calculate the student average selected \n");
