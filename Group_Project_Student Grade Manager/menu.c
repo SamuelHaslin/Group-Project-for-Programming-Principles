@@ -12,6 +12,7 @@ void displayMenu(void)
 	printf("7.Update Student Information\n");
 	printf("8.exit\n");
 }
+
 int getMenuChoice(void)
 {
 	int choice;

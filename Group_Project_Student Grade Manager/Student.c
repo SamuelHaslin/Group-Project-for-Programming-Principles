@@ -21,8 +21,10 @@ void addStudent(void)
 		printf("Student File opened successfully\n");
 	}
 	
-
+    //It creates a structure for the students
 	struct Student student;
+
+    //A variable responsible for verifing a valid input for the student id
     int inputResult;
     do
     {
@@ -41,7 +43,7 @@ void addStudent(void)
             {
             }
         }
-        //Continues to run until the user enters 
+        //Continues to run until the user enters a valid number
     } while (inputResult != 1);
 	
 	printf("Enter First name: ");
@@ -108,7 +110,7 @@ void removeStudent(void)
             return;
         }
 
-        // Open the existing student file
+        // Open the existing student file in read mood only
         errno_t err = fopen_s(&stdPtr, "students.txt", "r");
 
         if (err != 0 || stdPtr == NULL)
