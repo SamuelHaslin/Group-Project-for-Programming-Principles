@@ -142,6 +142,7 @@
     <ClCompile Include="grading.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="menu.c" />
+    <ClCompile Include="search.c" />
     <ClCompile Include="student.c" />
   </ItemGroup>
   <ItemGroup>
@@ -149,6 +150,7 @@
     <ClInclude Include="main.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="search.h" />
     <ClInclude Include="student.h" />
   </ItemGroup>
   <ItemGroup>
