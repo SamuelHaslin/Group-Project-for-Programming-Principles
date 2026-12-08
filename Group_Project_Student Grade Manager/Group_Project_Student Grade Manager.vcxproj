@@ -142,13 +142,19 @@
     <ClCompile Include="grading.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="menu.c" />
+    <ClCompile Include="search.c" />
     <ClCompile Include="student.c" />
+    <ClCompile Include="update.c" />
+    <ClCompile Include="validation.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="grading.h" />
     <ClInclude Include="main.h" />
+    <ClInclude Include="update.h" />
+    <ClInclude Include="validation.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="search.h" />
     <ClInclude Include="student.h" />
   </ItemGroup>
   <ItemGroup>
