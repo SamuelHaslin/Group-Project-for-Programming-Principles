@@ -11,3 +11,5 @@ struct grades
 };
 
 int EnterGrades(void);
+void showStudentAverage(void);
+void updateStudentGrade(void);
