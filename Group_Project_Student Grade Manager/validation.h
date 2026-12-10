@@ -8,7 +8,7 @@
 
 #define MAX_NAME_LENGTH 49      // student.h stores 50 characters including '\0'
 #define MIN_STUDENT_ID  1       // placeholder rule: agree this with the group
-#define MAX_STUDENT_ID  999999
+#define MAX_STUDENT_ID  9999999
 
 // Returns 1 if name is 1 to 49 characters and contains only letters,
 // hyphens or apostrophes (no spaces or digits). Returns 0 otherwise,

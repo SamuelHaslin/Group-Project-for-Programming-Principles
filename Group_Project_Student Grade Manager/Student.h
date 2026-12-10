@@ -1,5 +1,7 @@
 #pragma once
 #include<stdio.h>
+#define MAX_ID_LENGTH 9999999
+#define MIN_ID_LENGTH 1
 struct Student
 {
     int studentID;
