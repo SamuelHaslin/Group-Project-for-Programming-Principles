@@ -17,6 +17,11 @@
 #include "update.h"
 #include "validation.h"
 #include "studentfile.h"
+#include "grading.h"
+
+// Defined in grading.c: reads one line of grades.txt (see that file).
+int readGradeLine(FILE* ptr, int* id, int* assignCount, float assignGrades[],
+    int* testCount, float testGrades[]);
 
 void searchStudent(void)
 {
@@ -261,6 +266,15 @@ void displayAllStudents(void)
     int complete = 0;
     int count = 0;
     int i = 0;
+    int j = 0;
+
+    FILE* gradePtr = NULL;
+    int fileID = 0;
+    int lineAssignCount = 0;
+    int lineTestCount = 0;
+    float assignGrades[MAX_GRADES];
+    float testGrades[MAX_GRADES];
+    int foundGrades = 0;
 
     count = loadStudents(list, MAX_STUDENTS, &complete);
 
@@ -281,11 +295,47 @@ void displayAllStudents(void)
     {
         printf("%-10d %-20s %-20s\n",
             list[i].studentID, list[i].firstName, list[i].lastName);
+
+        // Look through grades.txt for lines that belong to this student.
+        foundGrades = 0;
+        if (fopen_s(&gradePtr, "grades.txt", "r") == 0 && gradePtr != NULL)
+        {
+            while (readGradeLine(gradePtr, &fileID, &lineAssignCount, assignGrades,
+                &lineTestCount, testGrades))
+            {
+                if (fileID == list[i].studentID)
+                {
+                    foundGrades = 1;
+
+                    if (lineAssignCount > 0)
+                    {
+                        printf("    Assignments:");
+                        for (j = 0; j < lineAssignCount; j++)
+                        {
+                            printf(" %.2f", assignGrades[j]);
+                        }
+                        printf("\n");
+                    }
+                    if (lineTestCount > 0)
+                    {
+                        printf("    Tests:      ");
+                        for (j = 0; j < lineTestCount; j++)
+                        {
+                            printf(" %.2f", testGrades[j]);
+                        }
+                        printf("\n");
+                    }
+                }
+            }
+            fclose(gradePtr);
+        }
+
+        if (!foundGrades)
+        {
+            printf("    No grades recorded.\n");
+        }
     }
     printf("Total students: %d\n", count);
-
-    // Grades per course will be listed under each student here once the
-    // group agrees the grades file format.
 
     if (!complete)
     {
