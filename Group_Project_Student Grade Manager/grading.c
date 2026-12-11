@@ -103,7 +103,7 @@ int EnterGrades()
 			scanf_s("%d", &gradeCount);
 
 			//Recieve and store student grades 
-			printf("Please enter your students grades below: ");
+			printf("Please enter your students grades below: \n");
 
 			for (int i = 0; i < gradeCount; i++)
 			{
