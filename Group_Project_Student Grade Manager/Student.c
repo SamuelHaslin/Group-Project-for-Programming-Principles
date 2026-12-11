@@ -3,6 +3,9 @@
 #include<string.h>
 #include "main.h"
 #include "student.h"
+#include "validation.h"
+#include "input.h"
+
 
 int studentIDExists(FILE* stdPtr, int searchID)
 {
@@ -41,16 +44,17 @@ void addStudent(void)
 
     // Check for duplicate Student ID
     do
-    {
+    {   
         printf("Enter Student ID: ");
-        if (scanf_s("%d", &student.studentID) != 1)
+
+        if(scanf_s("Enter Student ID: ", &student.studentID) != 1)
         {
             printf("Invalid input! Characters are not allowed. Please enter numbers only\n");
-
             while (getchar() != '\n');
             exists = 1;
             continue;
         }
+        
         
         if (student.studentID < MIN_ID_LENGTH || student.studentID > MAX_ID_LENGTH)
         {
@@ -99,8 +103,6 @@ void removeStudent(void)
     int options;
     int searchID;
     int found;
-    char firstname;
-    char lastname;
 
     do
     {
