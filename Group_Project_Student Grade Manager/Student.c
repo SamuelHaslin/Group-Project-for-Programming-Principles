@@ -6,7 +6,7 @@
 //Calls the different header file needed into this function
 #include "student.h"
 #include "validation.h"
-#include "input.h"
+
 
 //Fucntion of checking if studentID exists
 int studentIDExists(FILE* stdPtr, int searchID)
