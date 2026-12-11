@@ -1,74 +1,55 @@
-// File:    update.c
-// Author:  Dubem Obinna-Esiowu
-// Purpose: Implements updateStudentRecord
+// update.c
+// Author: Dubem Obinna-Esiowu
+// Purpose: Updates a student by loading all students into an array,
+//          changing the one that matches, and saving the array back.
 
 #include <stdio.h>
 #include <string.h>
-#include "student.h"
-#include "validation.h"
 #include "update.h"
+#include "studentfile.h"
+#include "validation.h"
 
-// The student file name must match student.c
-#define UPDATE_STUDENT_FILE "students.txt"
-#define UPDATE_TEMP_FILE    "students_update_temp.txt"
-
-int updateStudentRecord(int studentID, const char* newFirstName,
-    const char* newLastName)
+int updateStudentRecord(int studentID, const char* newFirstName, const char* newLastName)
 {
-    FILE* inPtr = NULL;
-    FILE* tempPtr = NULL;
-    struct Student student;
-    int found = 0;
+    struct Student list[MAX_STUDENTS];
+    int complete = 0;
+    int count = 0;
+    int position = -1;   // -1 means "not found yet"
+    int i = 0;
 
+    // Check the new names first, before touching any file.
     if (!isValidName(newFirstName) || !isValidName(newLastName))
     {
         return UPDATE_INVALID_INPUT;
     }
 
-    if (fopen_s(&inPtr, UPDATE_STUDENT_FILE, "r") != 0 || inPtr == NULL)
+    count = loadStudents(list, MAX_STUDENTS, &complete);
+
+    // If we could not read the WHOLE file, we must not save it back,
+    // or the students we did not read would be erased.
+    if (count < 0 || !complete)
     {
         return UPDATE_FILE_ERROR;
     }
 
-    if (fopen_s(&tempPtr, UPDATE_TEMP_FILE, "w") != 0 || tempPtr == NULL)
+    for (i = 0; i < count; i++)
     {
-        fclose(inPtr);
-        return UPDATE_FILE_ERROR;
-    }
-
-    while (fscanf_s(inPtr, "%d %49s %49s",
-        &student.studentID,
-        student.firstName, (unsigned)sizeof(student.firstName),
-        student.lastName, (unsigned)sizeof(student.lastName)) == 3)
-    {
-        if (student.studentID == studentID)
+        if (list[i].studentID == studentID)
         {
-            found = 1;
-            strcpy_s(student.firstName, sizeof(student.firstName), newFirstName);
-            strcpy_s(student.lastName, sizeof(student.lastName), newLastName);
+            position = i;
+            break;
         }
-
-        // Every record is copied; only the matching one has changed
-        fprintf(tempPtr, "%d %s %s\n",
-            student.studentID, student.firstName, student.lastName);
     }
 
-    fclose(inPtr);
-    fclose(tempPtr);
-
-    if (!found)
+    if (position == -1)
     {
-        remove(UPDATE_TEMP_FILE);
         return UPDATE_NOT_FOUND;
     }
 
-    if (remove(UPDATE_STUDENT_FILE) != 0)
-    {
-        remove(UPDATE_TEMP_FILE);
-        return UPDATE_FILE_ERROR;
-    }
+    strcpy_s(list[position].firstName, sizeof(list[position].firstName), newFirstName);
+    strcpy_s(list[position].lastName, sizeof(list[position].lastName), newLastName);
 
-    if (rename(UPDATE_TEMP_FILE, UPDATE_STUDENT_FILE) != 0)
+    if (!saveStudents(list, count))
     {
         return UPDATE_FILE_ERROR;
     }

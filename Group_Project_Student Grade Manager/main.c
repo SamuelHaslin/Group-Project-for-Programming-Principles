@@ -2,6 +2,7 @@
 #include "main.h"
 #include "student.h"
 #include "grading.h"
+#include "interactive.h"
 
 int main()
 {
@@ -17,11 +18,12 @@ int main()
 			addStudent();
 			break;
 		case 2 :
-			printf("Remove a sudent selected \n");
+			printf("Remove a student selected \n");
 			removeStudent();
 			break;
 		case 3 :
 			printf("Search for a student selected \n");
+			searchStudent();
 			break;
 		case 4:
 			printf("Record student grade selected \n");
@@ -32,9 +34,11 @@ int main()
 			break;
 		case 6 :
 			printf("display all students and grades selected \n");
+			displayAllStudents();
 			break;
 		case 7 :
 			printf("update  student information selected \n");
+			updateStudent();
 			break;
 		case 8 :
 			printf("Exiting student grade manager \n");

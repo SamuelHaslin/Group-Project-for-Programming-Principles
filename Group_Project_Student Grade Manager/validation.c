@@ -1,59 +1,36 @@
-// File:    validation.c
-// Author:  Dubem Obinna-Esiowu
-// Purpose: Implements the validation functions
+// validation.c
+// Author: Dubem Obinna-Esiowu
+// Purpose: Implements the validation rules in validation.h.
 
 #include <stdio.h>
-#include <ctype.h>
 #include <string.h>
 #include "validation.h"
-
-// Must match the file name used in student.c
-#define VALIDATION_STUDENT_FILE "students.txt"
-
-// Reads one line of the student file.
-// Returns 1 if the line was a good record, 0 if the line is badly
-// formatted, and -1 at the end of the file.
-static int readRecordLine(FILE* fp, struct Student* student)
-{
-    char line[200];
-
-    if (fgets(line, sizeof(line), fp) == NULL)
-    {
-        return -1;
-    }
-
-    if (sscanf_s(line, "%d %49s %49s",
-        &student->studentID,
-        student->firstName, (unsigned)sizeof(student->firstName),
-        student->lastName, (unsigned)sizeof(student->lastName)) == 3)
-    {
-        return 1;
-    }
-
-    return 0;
-}
+#include "studentfile.h"
 
 int isValidName(const char* name)
 {
-    size_t length;
-    size_t i;
-    unsigned char c;
+    int length = 0;
+    int i = 0;
+    char c = 0;
 
     if (name == NULL)
     {
         return 0;
     }
 
-    length = strlen(name);
-    if (length == 0 || length > MAX_NAME_LENGTH)
+    length = (int)strlen(name);
+    if (length < 1 || length > MAX_NAME_LENGTH)
     {
         return 0;
     }
 
     for (i = 0; i < length; i++)
     {
-        c = (unsigned char)name[i];
-        if (!isalpha(c) && c != '-' && c != '\'')
+        c = name[i];
+
+        // Allowed: capital letter, small letter, hyphen or apostrophe.
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+            c == '-' || c == '\''))
         {
             return 0;
         }
@@ -64,7 +41,7 @@ int isValidName(const char* name)
 
 int isValidStudentId(int id)
 {
-    return (id >= MIN_STUDENT_ID && id <= MAX_STUDENT_ID);
+    return id >= MIN_STUDENT_ID && id <= MAX_STUDENT_ID;
 }
 
 int isValidStudent(const struct Student* student)
@@ -74,69 +51,108 @@ int isValidStudent(const struct Student* student)
         return 0;
     }
 
-    return isValidStudentId(student->studentID)
-        && isValidName(student->firstName)
-        && isValidName(student->lastName);
+    return isValidStudentId(student->studentID) &&
+        isValidName(student->firstName) &&
+        isValidName(student->lastName);
+}
+
+int isValidCourseCode(const char* code)
+{
+    int length = 0;
+    int i = 0;
+    char c = 0;
+
+    if (code == NULL)
+    {
+        return 0;
+    }
+
+    length = (int)strlen(code);
+    if (length < MIN_COURSE_CODE_LENGTH || length > MAX_COURSE_CODE_LENGTH)
+    {
+        return 0;
+    }
+
+    for (i = 0; i < length; i++)
+    {
+        c = code[i];
+
+        // Allowed: a letter or a digit. Spaces and symbols are rejected.
+        if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+            (c >= '0' && c <= '9')))
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+void normalizeCourseCode(char* code)
+{
+    int i = 0;
+
+    if (code == NULL)
+    {
+        return;
+    }
+
+    for (i = 0; code[i] != '\0'; i++)
+    {
+        // A small letter is 32 higher than its capital ('a' - 'A' is 32),
+        // so subtracting 32 turns it into a capital.
+        if (code[i] >= 'a' && code[i] <= 'z')
+        {
+            code[i] = (char)(code[i] - ('a' - 'A'));
+        }
+    }
 }
 
 int validateAllStudents(void)
 {
-    FILE* outerPtr = NULL;
-    FILE* innerPtr = NULL;
-    struct Student student;
-    struct Student other;
-    int outerStatus;
-    int innerStatus;
-    int lineNumber = 0;
-    int timesSeen;
+    struct Student list[MAX_STUDENTS];
+    int complete = 0;
+    int count = 0;
     int problems = 0;
+    int i = 0;
+    int j = 0;
 
-    if (fopen_s(&outerPtr, VALIDATION_STUDENT_FILE, "r") != 0 || outerPtr == NULL)
+    count = loadStudents(list, MAX_STUDENTS, &complete);
+    if (count < 0)
     {
+        printf("Could not open %s.\n", STUDENT_FILE);
         return -1;
     }
 
-    while ((outerStatus = readRecordLine(outerPtr, &student)) != -1)
+    for (i = 0; i < count; i++)
     {
-        lineNumber++;
-
-        if (outerStatus == 0)
+        if (!isValidStudent(&list[i]))
         {
-            printf("Line %d: not in the format 'ID FirstName LastName'.\n",
-                lineNumber);
-            problems++;
-            continue;
-        }
-
-        if (!isValidStudent(&student))
-        {
-            printf("Line %d: student %d has invalid information.\n",
-                lineNumber, student.studentID);
+            printf("Record %d (ID %d) has invalid information.\n",
+                i + 1, list[i].studentID);
             problems++;
         }
 
-        // Count how many records in the file use this ID
-        timesSeen = 0;
-        if (fopen_s(&innerPtr, VALIDATION_STUDENT_FILE, "r") == 0 && innerPtr != NULL)
+        // Compare this student with every student after it
+        // to find duplicate IDs.
+        for (j = i + 1; j < count; j++)
         {
-            while ((innerStatus = readRecordLine(innerPtr, &other)) != -1)
+            if (list[i].studentID == list[j].studentID)
             {
-                if (innerStatus == 1 && other.studentID == student.studentID)
-                {
-                    timesSeen++;
-                }
+                printf("Records %d and %d have the same ID (%d).\n",
+                    i + 1, j + 1, list[i].studentID);
+                problems++;
             }
-            fclose(innerPtr);
-        }
-
-        if (timesSeen > 1)
-        {
-            printf("Line %d: ID %d is used %d times.\n",
-                lineNumber, student.studentID, timesSeen);
-            problems++;
         }
     }
 
-    fclose(outerPtr);
+    if (!complete)
+    {
+        printf("Record %d could not be read (wrong format, or more than %d students).\n",
+            count + 1, MAX_STUDENTS);
+        problems++;
+    }
+
+    printf("Checked %d student(s): %d problem(s) found.\n", count, problems);
     return problems;
 }
