@@ -39,87 +39,148 @@ int studentExists(int searchID)
 int EnterGrades() 
 {
 	int studentID; 
-	int temp; 
+	float temp; 
 	int option;
 	int gradeCount; 
+	int validInput; 
 
 	struct grades studentGrades = { 0 }; 
 
 	//Ask for student's ID 
 	printf("\n Enter Student ID: "); 
 
-	if (scanf_s("%d", &studentID) != 1)
+	validInput = scanf_s("%d", &studentID); 
+
+	while (validInput != 1)
 	{
-		printf("Invalid Student ID.\n"); 
+		printf("Invalid Student ID. Please enter a valid ID: "); 
 
-		int ch; 
-		while ((ch = getchar()) != '\n' && ch != EOF)
-		{
-		}
+		scanf_s("%*s"); 
 
-		return 1; 
+		validInput = scanf_s("%d", &studentID); 
 	}
 
 	//Check if the student exists 
-	if (!studentExists(studentID))
+	while (!studentExists(studentID))
 	{
-		printf("Studnet ID not found.\n"); 
-		return 1; 
+		printf("Sutdent ID not found. Please enter another student ID: "); 
+
+		validInput = scanf_s("%d", &studentID); 
+
+		while (validInput != 1)
+		{
+			printf("Invalid Student ID. Please try again: "); 
+			scanf_s("%*s"); 
+			validInput = scanf_s("%d", &studentID); 
+		}
 	}
 
-	//Display grade menu 
-	printf("\nGrade option menu: \n");
-	printf("1. Assignment grades\n");
-	printf("2. Test grades\n"); 
-	printf("3. Exit\n"); 
-	printf("Would you like to enter a grade for a student assignment or test?\nPlease enter an option: "); 
-	scanf_s("%d", &option); 
-	
-	switch (option)
+	do
 	{
-	case 1:
-		
-		printf("You can enter up to 20 grades at time.\n"); 
-		printf("Enter the amount of grades you would like to enter:\n");
-		scanf_s("%d", &gradeCount); 
-		
-		//Recieve and store student grades 
-		printf("Please enter your students grades below: ");
+		//Display grade menu 
+		printf("\nGrade option menu: \n");
+		printf("1. Assignment grades\n");
+		printf("2. Test grades\n");
+		printf("3. Cancel\n");
+		printf("Please enter an option: ");
+		validInput = scanf_s("%d", &option);
 
-		for (int i = 0; i < gradeCount; i++)
+		while (validInput != 1)
 		{
-			printf("\nAssignment %d grade: ", i + 1);
-			scanf_s("%d", &temp);
+			printf("Invalid option. Please enter a new option: ");
 
-			studentGrades.assignGrades[i] = temp;
+			scanf_s("%*s");
 
+			validInput = scanf_s("%d", &option);
 		}
 
-		studentGrades.assignCount = gradeCount; 
-		break; 
-
-	case 2:
-		printf("You can only enter upto 20 grades at time.\n");
-		printf("Enter the amount of grades you would like to enter:\n");
-		scanf_s("%d", &gradeCount);
-
-		//Recieve and store student grades 
-		printf("Please enter your students grades below: ");
-
-		for (int i = 0; i < gradeCount; i++)
+		switch (option)
 		{
-			printf("\nTest %d grade: ", i + 1);
-			scanf_s("%d", &temp);
+		case 1:
 
-			studentGrades.testGrades[i] = temp;
+			printf("You can enter up to 20 grades at time.\n");
+			printf("Enter the amount of grades you would like to enter:\n");
+			scanf_s("%d", &gradeCount);
+
+			//Recieve and store student grades 
+			printf("Please enter your students grades below: ");
+
+			for (int i = 0; i < gradeCount; i++)
+			{
+				//Recieve Assignment grades from user 
+				printf("Assignment %d grade (-1 to cancel): ", i + 1);
+
+				validInput = scanf_s("%f", &temp);
+
+				if (temp == -1)
+				{
+					printf("Grade entry cancelled.\n"); 
+					return 0; 
+				}
+
+				//Invalid input check: 
+				while (validInput != 1 || temp < 0 || temp > 100)
+				{
+					printf("Invalid grade. Please enter a grade between 0 and 100: ");
+
+					//Reset input buffer 
+					scanf_s("%*s");
+
+					validInput = scanf_s("%f", &temp);
+				}
+
+				studentGrades.assignGrades[i] = temp;
+			}
+
+			studentGrades.assignCount = gradeCount;
+			break;
+
+		case 2:
+			printf("You can only enter upto 20 grades at time.\n");
+			printf("Enter the amount of grades you would like to enter:\n");
+			scanf_s("%d", &gradeCount);
+
+			//Recieve and store student grades 
+			printf("Please enter your students grades below: \n");
+
+			for (int i = 0; i < gradeCount; i++)
+			{
+				//Recieve test grades from user 
+				printf("Test %d grade (-1 to cancel): ", i + 1);
+
+				validInput = scanf_s("%f", &temp);
+
+				if (temp == -1)
+				{
+					printf("Grade entry cancelled.\n");
+					return 0;
+				}
+
+				//Invalid input check: 
+				while (validInput != 1 || temp < 0 || temp > 100)
+				{
+					printf("Invalid grade. Please enter a grade between 0 and 100: ");
+
+					//Reset input buffer 
+					scanf_s("%*s");
+
+					validInput = scanf_s("%f", &temp);
+				}
+
+				studentGrades.testGrades[i] = temp;
+			}
+
+			studentGrades.testCount = gradeCount;
+			break;
+
+		case 3:
+			printf("Grade entry cancelled.\n"); 
+			return 0;
+		default:
+			printf("Invalid option. Please select an option between 1 and 3.\n");
+			break;
 		}
-
-		studentGrades.testCount = gradeCount; 
-		break; 
-
-	case 3: 
-		break; 
-	}
+	} while (option < 1 || option > 3); 
 
 	//Enter result into student file
 	FILE* gradePtr; 
@@ -139,7 +200,7 @@ int EnterGrades()
 
 	for (int i = 0; i < studentGrades.assignCount; i++)
 	{
-		fprintf(gradePtr, " %d", studentGrades.assignGrades[i]); 
+		fprintf(gradePtr, " %.2f", studentGrades.assignGrades[i]); 
 	}
 
 	//Save student ID and assignment grades 
@@ -148,7 +209,7 @@ int EnterGrades()
 
 	for (int i = 0; i < studentGrades.testCount; i++)
 	{
-		fprintf(gradePtr, " %d", studentGrades.testGrades[i]); 
+		fprintf(gradePtr, " %.2f", studentGrades.testGrades[i]); 
 	}
 
 	fprintf(gradePtr, "\n"); 
@@ -165,8 +226,8 @@ int EnterGrades()
 // Reads one line of grades.txt. A line looks like this:
 // ID assignCount grades... ID testCount grades...
 // Returns 1 if the line was read, 0 at the end of the file or on a bad line.
-int readGradeLine(FILE* ptr, int* id, int* assignCount, int assignGrades[],
-	int* testCount, int testGrades[])
+int readGradeLine(FILE* ptr, int* id, int* assignCount, float assignGrades[],
+	int* testCount, float testGrades[])
 {
 	int i;
 	int secondID;
@@ -181,7 +242,7 @@ int readGradeLine(FILE* ptr, int* id, int* assignCount, int assignGrades[],
 	}
 	for (i = 0; i < *assignCount; i++)
 	{
-		if (fscanf_s(ptr, "%d", &assignGrades[i]) != 1)
+		if (fscanf_s(ptr, "%f", &assignGrades[i]) != 1)
 		{
 			return 0;
 		}
@@ -197,7 +258,7 @@ int readGradeLine(FILE* ptr, int* id, int* assignCount, int assignGrades[],
 	}
 	for (i = 0; i < *testCount; i++)
 	{
-		if (fscanf_s(ptr, "%d", &testGrades[i]) != 1)
+		if (fscanf_s(ptr, "%f", &testGrades[i]) != 1)
 		{
 			return 0;
 		}
@@ -206,20 +267,20 @@ int readGradeLine(FILE* ptr, int* id, int* assignCount, int assignGrades[],
 }
 
 // Writes one line in the same format that readGradeLine reads.
-void writeGradeLine(FILE* ptr, int id, int assignCount, int assignGrades[],
-	int testCount, int testGrades[])
+void writeGradeLine(FILE* ptr, int id, int assignCount, float assignGrades[],
+	int testCount, float testGrades[])
 {
 	int i;
 
 	fprintf(ptr, "%d %d", id, assignCount);
 	for (i = 0; i < assignCount; i++)
 	{
-		fprintf(ptr, " %d", assignGrades[i]);
+		fprintf(ptr, " %.2f", assignGrades[i]);
 	}
 	fprintf(ptr, " %d %d", id, testCount);
 	for (i = 0; i < testCount; i++)
 	{
-		fprintf(ptr, " %d", testGrades[i]);
+		fprintf(ptr, " %.2f", testGrades[i]);
 	}
 	fprintf(ptr, "\n");
 }
@@ -233,11 +294,11 @@ void showStudentAverage(void)
 	int fileID;
 	int lineAssignCount;
 	int lineTestCount;
-	int assignGrades[MAX_GRADES];
-	int testGrades[MAX_GRADES];
+	float assignGrades[MAX_GRADES];
+	float testGrades[MAX_GRADES];
 	int i;
-	int assignSum = 0;
-	int assignCount = 0;
+	float assignSum = 0.0f;
+	float assignCount = 0.0f;
 	int testSum = 0;
 	int testCount = 0;
 
@@ -319,12 +380,12 @@ void updateStudentGrade(void)
 	int type;
 	int number;
 	int gradeNumber;
-	int newGrade;
+	float newGrade;
 	int fileID;
 	int lineAssignCount;
 	int lineTestCount;
-	int assignGrades[MAX_GRADES];
-	int testGrades[MAX_GRADES];
+	float assignGrades[MAX_GRADES];
+	float testGrades[MAX_GRADES];
 	int i;
 
 	if (!promptInt("Enter student ID: ", MIN_STUDENT_ID, MAX_STUDENT_ID, &studentID))
@@ -361,7 +422,7 @@ void updateStudentGrade(void)
 				for (i = 0; i < lineAssignCount; i++)
 				{
 					number++;
-					printf("%d. %d\n", number, assignGrades[i]);
+					printf("%d. %.2f\n", number, assignGrades[i]);
 				}
 			}
 			else
@@ -369,7 +430,7 @@ void updateStudentGrade(void)
 				for (i = 0; i < lineTestCount; i++)
 				{
 					number++;
-					printf("%d. %d\n", number, testGrades[i]);
+					printf("%d. %.2f\n", number, testGrades[i]);
 				}
 			}
 		}
