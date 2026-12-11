@@ -156,3 +156,5 @@ int validateAllStudents(void)
     printf("Checked %d student(s): %d problem(s) found.\n", count, problems);
     return problems;
 }
+
+

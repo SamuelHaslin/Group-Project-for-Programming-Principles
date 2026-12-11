@@ -32,3 +32,5 @@ void normalizeCourseCode(char* code);
 // (bad record, duplicate ID, unreadable line) and returns the number of
 // problems, or -1 if the file cannot be opened.
 int validateAllStudents(void);
+//Reading the id of a student in the registration
+int readStudentID(int* studentID);

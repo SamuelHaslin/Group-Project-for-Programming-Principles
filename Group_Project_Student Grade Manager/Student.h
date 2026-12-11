@@ -19,3 +19,5 @@ void addStudent(void);
 void removeStudent(void);
 //Calls the function of checking is student id exists
 int studentIDExists(FILE* stdPtr, int searchID);
+//Chcking the whole part of the id entered by the user
+int readStudentID(int* studentID);
