@@ -1,29 +1,34 @@
-// File:    validation.h
-// Author:  Dubem Obinna-Esiowu
-// Purpose: Functions that check student information is valid
+// validation.h
+// Author: Dubem Obinna-Esiowu
+// Purpose: Rules for what counts as a valid student ID, name and course
+//          code, plus a check of every student stored in the file.
 
 #pragma once
-
 #include "student.h"
 
-#define MAX_NAME_LENGTH 49      // student.h stores 50 characters including '\0'
-#define MIN_STUDENT_ID  1       // placeholder rule: agree this with the group
-#define MAX_STUDENT_ID  9999999
+#define MAX_NAME_LENGTH 49
+#define MIN_STUDENT_ID 1
+#define MAX_STUDENT_ID 9999999
+#define MIN_COURSE_CODE_LENGTH 4
+#define MAX_COURSE_CODE_LENGTH 12
 
-// Returns 1 if name is 1 to 49 characters and contains only letters,
-// hyphens or apostrophes (no spaces or digits). Returns 0 otherwise,
-// including when name is NULL.
+// A name has 1 to 49 characters: letters, hyphens or apostrophes only.
+// Returns 1 if valid, 0 if not.
 int isValidName(const char* name);
 
-// Returns 1 if id is between MIN_STUDENT_ID and MAX_STUDENT_ID.
+// An ID must be between MIN_STUDENT_ID and MAX_STUDENT_ID.
 int isValidStudentId(int id);
 
-// Returns 1 if the student's ID, first name and last name are all valid.
-// Returns 0 otherwise, including when student is NULL.
+// A student is valid when the ID and both names are valid.
 int isValidStudent(const struct Student* student);
 
-// Checks every record in the student file. Prints each problem found
-// (a badly formatted line, an invalid student, or a duplicate ID) and
-// returns how many problems there were. Returns -1 if the file cannot
-// be opened.
+// A course code has 4 to 12 letters or digits, no spaces (e.g. PROG71990).
+int isValidCourseCode(const char* code);
+
+// Changes any lower-case letters in a course code to capitals.
+void normalizeCourseCode(char* code);
+
+// Checks every student in students.txt, prints each problem it finds
+// (bad record, duplicate ID, unreadable line) and returns the number of
+// problems, or -1 if the file cannot be opened.
 int validateAllStudents(void);

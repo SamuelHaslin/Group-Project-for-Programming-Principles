@@ -140,20 +140,20 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="grading.c" />
-    <ClCompile Include="input.c" />
     <ClCompile Include="interactive.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="menu.c" />
     <ClCompile Include="search.c" />
     <ClCompile Include="student.c" />
+    <ClCompile Include="studentfile.c" />
     <ClCompile Include="update.c" />
     <ClCompile Include="validation.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="grading.h" />
-    <ClInclude Include="input.h" />
     <ClInclude Include="interactive.h" />
     <ClInclude Include="main.h" />
+    <ClInclude Include="studentfile.h" />
     <ClInclude Include="update.h" />
     <ClInclude Include="validation.h" />
   </ItemGroup>

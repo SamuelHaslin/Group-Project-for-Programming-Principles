@@ -16,24 +16,34 @@ void displayMenu(void)
 
 int getMenuChoice(void)
 {
-	int choice;
-	int c;
-	printf("Enter your choice : ");
-	if (scanf_s("%d", &choice) != 1)
-	{
-		while ((c = getchar()) != '\n' && c != EOF)
-		{
-		}
-		printf("Invalid input, please enter numbers only\n");
-		return 0;
-	}
-	while ((c = getchar()) != '\n' && c != EOF)
-	{
-	}
-	if (choice < 1 || choice > 9)
-	{
-		printf("Invalid choice, please select a number from 1 to 9\n");
-		return 0;
-	}
-	return choice;
+    int choice = 0;
+    int result = 0;
+    int ch = 0;
+
+    printf("Enter your choice : ");
+    result = scanf_s("%d", &choice);
+
+    // scanf_s leaves the Enter key (and any extra typing) waiting.
+    // Read and throw it away so the next question starts clean.
+    ch = fgetc(stdin);
+    while (ch != '\n' && ch != EOF)
+    {
+        ch = fgetc(stdin);
+    }
+
+    if (result == EOF)
+    {
+        return 8;   // keyboard input ended (Ctrl+Z), so exit the program
+    }
+    if (result != 1)
+    {
+        printf("invalid input, please enter numbers only\n");
+        return 0;
+    }
+    if (choice < 1 || choice > 8)
+    {
+        printf("Invalid choice, please select a number from 1 to 8\n");
+        return 0;
+    }
+    return choice;
 }

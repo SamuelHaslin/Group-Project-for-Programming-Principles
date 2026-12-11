@@ -36,6 +36,7 @@ int main()
 			break;
 		case 6:
 			printf("display all students and grades selected \n");
+			displayAllStudents();
 			break;
 		case 7:
 			printf("update student information selected \n");

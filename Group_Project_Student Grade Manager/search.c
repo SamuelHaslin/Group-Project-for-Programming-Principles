@@ -1,76 +1,80 @@
-// File:    search.c
-// Author:  Dubem Obinna-Esiowu
-// Purpose: Implements the student search functions
+// search.c
+// Author: Dubem Obinna-Esiowu
+// Purpose: Reads students.txt one line at a time until the wanted student
+//          is found. Reading stops early, so large files are fine.
 
 #include <stdio.h>
 #include <string.h>
 #include "search.h"
-
-// Must match the file name used in student.c
-#define SEARCH_STUDENT_FILE "students.txt"
+#include "studentfile.h"
 
 int findStudentById(int searchID, struct Student* found)
 {
-    FILE* fp = NULL;
+    FILE* fptr = NULL;
     struct Student student;
+    errno_t err = 0;
 
     if (found == NULL)
     {
         return 0;
     }
 
-    if (fopen_s(&fp, SEARCH_STUDENT_FILE, "r") != 0 || fp == NULL)
+    err = fopen_s(&fptr, STUDENT_FILE, "r");
+    if (err != 0 || fptr == NULL)
     {
         return 0;
     }
 
-    while (fscanf_s(fp, "%d %49s %49s",
+    // fscanf_s returns 3 while each line gives an ID and two names.
+    while (fscanf_s(fptr, "%d %49s %49s",
         &student.studentID,
         student.firstName, (unsigned)sizeof(student.firstName),
         student.lastName, (unsigned)sizeof(student.lastName)) == 3)
     {
         if (student.studentID == searchID)
         {
-            *found = student;      // copy the whole record out
-            fclose(fp);
+            *found = student;   // copy the whole student to the caller
+            fclose(fptr);
             return 1;
         }
     }
 
-    fclose(fp);
+    fclose(fptr);
     return 0;
 }
 
-int findStudentByName(const char* firstName, const char* lastName,
-    struct Student* found)
+int findStudentByName(const char* firstName, const char* lastName, struct Student* found)
 {
-    FILE* fp = NULL;
+    FILE* fptr = NULL;
     struct Student student;
+    errno_t err = 0;
 
     if (firstName == NULL || lastName == NULL || found == NULL)
     {
         return 0;
     }
 
-    if (fopen_s(&fp, SEARCH_STUDENT_FILE, "r") != 0 || fp == NULL)
+    err = fopen_s(&fptr, STUDENT_FILE, "r");
+    if (err != 0 || fptr == NULL)
     {
         return 0;
     }
 
-    while (fscanf_s(fp, "%d %49s %49s",
+    while (fscanf_s(fptr, "%d %49s %49s",
         &student.studentID,
         student.firstName, (unsigned)sizeof(student.firstName),
         student.lastName, (unsigned)sizeof(student.lastName)) == 3)
     {
-        if (_stricmp(student.firstName, firstName) == 0 &&
-            _stricmp(student.lastName, lastName) == 0)
+        // strcmp gives 0 when the two texts are exactly the same.
+        if (strcmp(student.firstName, firstName) == 0 &&
+            strcmp(student.lastName, lastName) == 0)
         {
             *found = student;
-            fclose(fp);
+            fclose(fptr);
             return 1;
         }
     }
 
-    fclose(fp);
+    fclose(fptr);
     return 0;
 }
