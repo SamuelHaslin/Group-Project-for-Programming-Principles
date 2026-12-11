@@ -2,7 +2,6 @@
 #include<stdlib.h> 
 #include "grading.h"
 #include "Student.h"
-#include "input.h"
 #include"search.h"
 #include "validation.h"
 
@@ -298,13 +297,34 @@ void showStudentAverage(void)
 	float testGrades[MAX_GRADES];
 	int i;
 	float assignSum = 0.0f;
-	float assignCount = 0.0f;
-	int testSum = 0;
+	int assignCount = 0;
+	float testSum = 0.0f;
 	int testCount = 0;
+	int result = 0;
+	int ch = 0;
 
-	if (!promptInt("Enter student ID: ", MIN_STUDENT_ID, MAX_STUDENT_ID, &studentID))
+	// Ask for the student ID
+	while (1)
 	{
-		return;
+		printf("Enter student ID: ");
+		result = scanf_s("%d", &studentID);
+
+		ch = fgetc(stdin);
+		while (ch != '\n' && ch != EOF)
+		{
+			ch = fgetc(stdin);
+		}
+
+		if (result == EOF)
+		{
+			return;
+		}
+		if (result == 1 && isValidStudentId(studentID))
+		{
+			break;
+		}
+		printf("Invalid input. Enter a whole number from %d to %d.\n",
+			MIN_STUDENT_ID, MAX_STUDENT_ID);
 	}
 
 	if (!findStudentById(studentID, &student))
@@ -387,10 +407,31 @@ void updateStudentGrade(void)
 	float assignGrades[MAX_GRADES];
 	float testGrades[MAX_GRADES];
 	int i;
+	int result = 0;
+	int ch = 0;
 
-	if (!promptInt("Enter student ID: ", MIN_STUDENT_ID, MAX_STUDENT_ID, &studentID))
+	// Ask for the student ID
+	while (1)
 	{
-		return;
+		printf("Enter student ID: ");
+		result = scanf_s("%d", &studentID);
+
+		ch = fgetc(stdin);
+		while (ch != '\n' && ch != EOF)
+		{
+			ch = fgetc(stdin);
+		}
+
+		if (result == EOF)
+		{
+			return;
+		}
+		if (result == 1 && isValidStudentId(studentID))
+		{
+			break;
+		}
+		printf("Invalid input. Enter a whole number from %d to %d.\n",
+			MIN_STUDENT_ID, MAX_STUDENT_ID);
 	}
 
 	if (!findStudentById(studentID, &student))
@@ -399,9 +440,27 @@ void updateStudentGrade(void)
 		return;
 	}
 
-	if (!promptInt("Update 1) Assignment grade  2) Test grade: ", 1, 2, &type))
+	// Ask which kind of grade to update
+	while (1)
 	{
-		return;
+		printf("Update 1) Assignment grade  2) Test grade: ");
+		result = scanf_s("%d", &type);
+
+		ch = fgetc(stdin);
+		while (ch != '\n' && ch != EOF)
+		{
+			ch = fgetc(stdin);
+		}
+
+		if (result == EOF)
+		{
+			return;
+		}
+		if (result == 1 && (type == 1 || type == 2))
+		{
+			break;
+		}
+		printf("Invalid input. Enter 1 or 2.\n");
 	}
 
 	if (fopen_s(&inPtr, "grades.txt", "r") != 0 || inPtr == NULL)
@@ -443,13 +502,50 @@ void updateStudentGrade(void)
 		return;
 	}
 
-	if (!promptInt("Enter the number of the grade to change: ", 1, number, &gradeNumber))
+	// Ask which grade to change (1 to number)
+	while (1)
 	{
-		return;
+		printf("Enter the number of the grade to change: ");
+		result = scanf_s("%d", &gradeNumber);
+
+		ch = fgetc(stdin);
+		while (ch != '\n' && ch != EOF)
+		{
+			ch = fgetc(stdin);
+		}
+
+		if (result == EOF)
+		{
+			return;
+		}
+		if (result == 1 && gradeNumber >= 1 && gradeNumber <= number)
+		{
+			break;
+		}
+		printf("Invalid input. Enter a whole number from 1 to %d.\n", number);
 	}
-	if (!promptInt("Enter the new grade (0 to 100): ", 0, 100, &newGrade))
+
+	// Ask for the new grade (a decimal number, so %f and a float)
+	while (1)
 	{
-		return;
+		printf("Enter the new grade (0 to 100): ");
+		result = scanf_s("%f", &newGrade);
+
+		ch = fgetc(stdin);
+		while (ch != '\n' && ch != EOF)
+		{
+			ch = fgetc(stdin);
+		}
+
+		if (result == EOF)
+		{
+			return;
+		}
+		if (result == 1 && newGrade >= 0 && newGrade <= 100)
+		{
+			break;
+		}
+		printf("Invalid input. Enter a number from 0 to 100.\n");
 	}
 
 	// Second pass: copy every line to a temp file, changing one grade

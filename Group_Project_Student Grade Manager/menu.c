@@ -33,16 +33,16 @@ int getMenuChoice(void)
 
     if (result == EOF)
     {
-        return 8;   // keyboard input ended (Ctrl+Z), so exit the program
+        return 9;   // keyboard input ended (Ctrl+Z), so exit the program
     }
     if (result != 1)
     {
         printf("invalid input, please enter numbers only\n");
         return 0;
     }
-    if (choice < 1 || choice > 8)
+    if (choice < 1 || choice > 9)
     {
-        printf("Invalid choice, please select a number from 1 to 8\n");
+        printf("Invalid choice, please select a number from 1 to 9\n");
         return 0;
     }
     return choice;
