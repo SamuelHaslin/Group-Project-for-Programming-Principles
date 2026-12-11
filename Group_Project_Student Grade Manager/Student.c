@@ -37,15 +37,29 @@ void addStudent(void)
 
     struct Student student;
     int exists;
-
     printf("\n===== STUDENT REGISTRATION =====\n");
 
     // Check for duplicate Student ID
     do
     {
         printf("Enter Student ID: ");
-        scanf_s("%d", &student.studentID);
+        if (scanf_s("%d", &student.studentID) != 1)
+        {
+            printf("Invalid input! Characters are not allowed. Please enter numbers only\n");
 
+            while (getchar() != '\n');
+            exists = 1;
+            continue;
+        }
+        
+        if (student.studentID < MIN_ID_LENGTH || student.studentID > MAX_ID_LENGTH)
+        {
+            printf("Student Id should range from (1 - 9999999)\n");
+
+            exists = 1;
+            continue;
+        }
+        
         exists = studentIDExists(stdPtr, student.studentID);
 
         if (exists)
@@ -82,18 +96,54 @@ void removeStudent(void)
     FILE* tempPtr = NULL;
 
     struct Student student;
-
+    int options;
     int searchID;
     int found;
+    char firstname;
+    char lastname;
 
     do
     {
         found = 0;
 
         printf("\n===== REMOVE STUDENT =====\n");
-        printf("Enter Student ID to remove: ");
-        scanf_s("%d", &searchID);
+        printf("1.Enter ID\n2.Cancel\n");
+        printf("Enter your choice: ");
+        if (scanf_s("%d", &options) != 1)
+        {
+            printf("Invalid input! Enter numbers only");
+            while (getchar() != '\n');
+            continue;
+        }
 
+        if (options  < 1 || options > 2)
+        {
+            printf("You should choose from 1 to 2 in the options");
+            continue;
+        }
+        if (options == 2)
+        {
+            printf("Student removal cancelled");
+            return;
+        }
+
+        if (options == 1)
+        {
+            printf("Enter the Id of the student to remove: ");
+            if (scanf_s("%d", &searchID) != 1)
+            {
+                printf("Invalid input! Enter integers only.");
+
+                while (getchar() != '\n');
+                continue;
+            }
+            
+            if (searchID < MIN_ID_LENGTH || searchID > MAX_ID_LENGTH)
+            {
+                printf("Student Id should range from (1 - 9999999)");
+                continue;
+            }
+        }
         // Open the original student file
         errno_t err = fopen_s(&stdPtr, "students.txt", "r");
 
@@ -159,5 +209,5 @@ void removeStudent(void)
         return;
     }
 
-    printf("\nStudent removed successfully!\n");
+    printf("\nStudent %d removed successfully!\n", searchID);
 }

@@ -7,10 +7,11 @@ void displayMenu(void)
 	printf("2.Remove a Student\n");
 	printf("3.Search for a Student\n");
 	printf("4.Record Student Grades\n");
-	printf("5.Calculates Student Average\n");
+	printf("5.Calculate Student Average\n");
 	printf("6.Display All Students and Grades\n");
 	printf("7.Update Student Information\n");
-	printf("8.exit\n");
+	printf("8.Update Student Grades\n");
+	printf("9.Exit\n");
 }
 
 int getMenuChoice(void)
