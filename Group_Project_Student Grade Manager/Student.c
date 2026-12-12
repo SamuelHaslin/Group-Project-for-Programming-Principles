@@ -32,12 +32,14 @@ int studentIDExists(FILE* stdPtr, int searchID)
     return 0;
 }
 
+
 //Function of the validation of students id registration
 int readStudentID(int* studentID)
 {
     char input[100];
     int i;
     int number = 0;
+    int ch;
 
     // Reads the Student ID entered by the user
     if (scanf_s("%99s", input, (unsigned)sizeof(input)) != 1)
@@ -70,13 +72,27 @@ int readStudentID(int* studentID)
         return 0;
     }
 
+    // Checks if extra information was entered after the ID
+    ch = getchar();
+
+    if (ch != '\n' && ch != EOF)
+    {
+        // Clears the remaining input
+        while (ch != '\n' && ch != EOF)
+        {
+            ch = getchar();
+        }
+
+        return 0;
+    }
+
     // Stores the validated Student ID
     *studentID = number;
 
     return 1;
 }
 
-//Function of adding stdent
+//Function for adding stdent
 void addStudent(void)
 {
     //Creates a file pointer
