@@ -40,8 +40,8 @@ A console program in C that manages student records and grades. Student records 
 
 | Member | Work |
 |---|---|
-| Dubem Mezzu Obinna-Esiowu | Validation (names, student ID, course code, score 0 to 100), search by ID and name, update student information, display all students with grades, student file loading and saving, this README, final zip check |
-| Samuel Sesay | Integration and merging, add student, deleting a student, validation of characters in the id of adding and deleting students, divided the tasks among the group members, testing for Vanshika's functions |
+| Dubem Mezzu Obinna-Esiowu | Validation (names, student ID, course code, score 0 to 100), search by ID and name, update student information, display all students with grades, student file loading and saving, this README |
+| Samuel Sesay | Integration and merging, add student, deleting a student, validation of characters in the id of adding and deleting students, divided the tasks among the group members, testing for Vanshika's functions, final zip check |
 | Sarah Mukhtaramed Shaikh | Main menu options, Student averages, automated tests for Dubem's functions |
 | Vanshika Arora | Grade records: record a grade, update a grade, reading grade lines, grade invalid input checks, Test cases for adding a student and removing a student, editing and finalizing README|
 
