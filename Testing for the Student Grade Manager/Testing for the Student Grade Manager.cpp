@@ -89,6 +89,23 @@ namespace TestingfortheStudentGradeManager
 
 	//Search by ID
 
+	//Makes Scanf read from this test instead of user input 
+	void setInput(const char* typed)
+	{
+		FILE* filePtr = NULL;
+
+		freopen_s(&filePtr, "NULL", "r", stdin); 
+
+		fopen_s(&filePtr, "input_test.txt", "w");
+		if (filePtr != NULL)
+		{
+			fprintf(filePtr, "%s", typed);
+			fclose(filePtr);
+		}
+
+		freopen_s(&filePtr, "input_test.txt", "r", stdin); 
+	}
+
 	TEST_CLASS(SearchByIdTests)
 	{
 	public:
@@ -568,4 +585,222 @@ namespace TestingfortheStudentGradeManager
 			Assert::AreEqual(0, isValidName(""));
 		}
 	};
+
+	//Add Student function tests 
+
+	TEST_CLASS(AddStudentsTests)
+	{
+		public:
+		TEST_METHOD(AddValidStudent_added)
+		{
+			struct Student found;
+			createStudentFile(); //Starts with 101, 102, 103
+
+			setInput("104\nCharlisle\nCullen\n");
+			addStudent();
+
+			//Checks if the correct amount of lines exist in students.txt (the file started with 3).
+			Assert::AreEqual(4, countLines());
+			//Checks if the student ID has been added to the file.
+			Assert::AreEqual(1, findStudentById(104, &found));
+			//Checks if the name of the student was added to the file.
+			Assert::AreEqual(0, strcmp(found.firstName, "Charlisle"));
+			//Checks if the last name of the student was added to the file.
+			Assert::AreEqual(0, strcmp(found.lastName, "Cullen"));
+		}
+
+		TEST_METHOD(RejectDuplicateIdCheck_RejectedAndValidIdAdded)
+		{
+			struct Student found;
+			createStudentFile();
+
+			setInput("101\n104\nKaz\nBrekker\n");
+			addStudent();
+
+			//Verifies that only the valid student was added 
+			Assert::AreEqual(4, countLines());
+			//Verifies that the student is still sarah 
+			findStudentById(101, &found);
+			Assert::AreEqual(0, strcmp(found.firstName, "Sarah"));
+			//Creates a new valid ID for the new student, Kaz 
+			Assert::AreEqual(1, findStudentById(104, &found));
+		}
+
+		TEST_METHOD(RejectMixedInputId_RejectedAndValidIdAdded)
+		{
+			struct Student found;
+			createStudentFile();
+
+			setInput("12abc\n104\nMatthias\nHelvar\n");
+			addStudent();
+
+			//Checks that no new lines are added 
+			Assert::AreEqual(4, countLines());
+			//Checks that the number 12 ID was not added 
+			Assert::AreEqual(0, findStudentById(12, &found));
+			//Checks if the valid ID was saved 
+			Assert::AreEqual(1, findStudentById(104, &found));
+		}
+
+		TEST_METHOD(BoundaryValueCheckZeroId_RejectedAndValidIdAdded)
+		{
+			struct Student found;
+			createStudentFile();
+
+			setInput("0\n104\nNina\nZenik\n");
+			addStudent();
+
+			//Checks that only the valid student was added 
+			Assert::AreEqual(4, countLines());
+			//Verifies that ID 0 was never saved 
+			Assert::AreEqual(0, findStudentById(0, &found));
+		}
+
+		// EXPECTED TO FAIL until leftover input is handled:
+		// "5005 extra" should be rejected, not saved as ID 5005 with first name "extra"
+		TEST_METHOD(IdWithExtraText_Rejected)
+		{
+			struct Student found;
+			createStudentFile();
+
+			setInput("5005 extra\n104\nJesper\nFahey\n");
+			addStudent();
+
+			//Verifies that student iwht id 5005 has not been added 
+			Assert::AreEqual(0, findStudentById(5005, &found));
+		}
+	};
+
+	//Remove student
+
+	TEST_CLASS(RemoveStudentTests)
+	{
+	public:
+
+		TEST_METHOD(MiddleStudent_Removed)
+		{
+			struct Student found;
+			createStudentFile();
+
+			setInput("1\n102\n");
+			removeStudent();
+
+			//There are three students originally so if one is removed there would be 2 lines 
+			Assert::AreEqual(2, countLines());
+			//Verifies that studentID 102 is no longer in the file 
+			Assert::AreEqual(0, findStudentById(102, &found));
+			//Verifies that student ids 101 and 103 are still there 
+			Assert::AreEqual(1, findStudentById(101, &found));
+			Assert::AreEqual(1, findStudentById(103, &found));
+		}
+
+		TEST_METHOD(FirstStudent_Removed)
+		{
+			struct Student found;
+			createStudentFile();
+
+			setInput("1\n101\n");
+			removeStudent();
+
+			//Verfies the number of lines went down 1 
+			Assert::AreEqual(2, countLines());
+			//Verifies that student ID 101 is gone 
+			Assert::AreEqual(0, findStudentById(101, &found));
+		}
+
+		TEST_METHOD(LastStudent_Removed)
+		{
+			struct Student found;
+			createStudentFile();
+
+			setInput("1\n103\n");
+			removeStudent();
+
+			//Verfies the number of lines went down 1
+			Assert::AreEqual(2, countLines());
+			//Verfiies that student ID 103 is gone 
+			Assert::AreEqual(0, findStudentById(103, &found));
+		}
+
+		TEST_METHOD(OnlyStudent_FileEmptyAfter)
+		{
+			struct Student only[1];
+
+			//Adds a onne-student list to create a file with only one student instead of the usual three 
+			only[0].studentID = 400;
+			strcpy_s(only[0].firstName, sizeof(only[0].firstName), "Inej");
+			strcpy_s(only[0].lastName, sizeof(only[0].lastName), "Ghafa");
+			saveStudents(only, 1);
+
+			setInput("1\n400\n");
+			removeStudent();
+
+			//Checks that there are zero added lines since the student was removed 
+			Assert::AreEqual(0, countLines());
+		}
+
+		TEST_METHOD(RemoveStudentCanceled_FileUnchanged)
+		{
+			createStudentFile();
+
+			setInput("2\n");
+			removeStudent();
+
+			//Checks there are still 3 entries since no student was removed 
+			Assert::AreEqual(3, countLines());
+		}
+
+		TEST_METHOD(UnaddedStudentRemovalAttempt_AndRemovalOfActualStudent)
+		{
+			struct Student found;
+			createStudentFile();
+
+			setInput("1\n999\n1\n101\n");
+			removeStudent();
+
+			//Checks that there are only two entries since a real student was removed 
+			Assert::AreEqual(2, countLines());
+			//Checks that 101 was removed 
+			Assert::AreEqual(0, findStudentById(101, &found));
+		}
+
+		TEST_METHOD(InvalidMenuOption_ThenCancel)
+		{
+			createStudentFile();
+
+			setInput("abc\n2\n");
+			removeStudent();
+
+			//Checks if there are 3 entries since nothing was removed 
+			Assert::AreEqual(3, countLines());
+		}
+
+		TEST_METHOD(FileMissing_NothingRemoved)
+		{
+			remove("students.txt");
+
+			setInput("1\n101\n");
+			removeStudent();
+
+			//countLInes returns -1 returns when the file can't be opened 
+			Assert::AreEqual(-1, countLines());
+		}
+
+		// EXPECTED TO FAIL until searchID is no longer used before it is set.
+		// The extra "2" lines stop the test from looping forever if the bug triggers.
+		TEST_METHOD(InvalidId_ThenValidIdRemoved)
+		{
+			struct Student found;
+			createStudentFile();
+			//User enters letters originally for the ID, then a valid ID is entered 
+			setInput("1\nabc\n102\n2\n2\n2\n");
+			removeStudent();
+
+			//Checks that there are only 2 entries since one student was remoeved
+			Assert::AreEqual(2, countLines());
+			//Checks that student ID 102 has been removed from the file. 
+			Assert::AreEqual(0, findStudentById(102, &found));
+		}
+	};
+
 }
