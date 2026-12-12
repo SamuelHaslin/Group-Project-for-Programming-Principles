@@ -17,6 +17,8 @@ extern "C"
 		int* testCount, float testGrades[]);
 	void writeGradeLine(FILE* ptr, int id, int assignCount, float assignGrades[],
 		int testCount, float testGrades[]);
+	int isValidGrade(float grade);
+	float calculateAverage(float total, int count);
 }
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
@@ -248,7 +250,7 @@ namespace TestingfortheStudentGradeManager
 	};
 
 	//Update student grades
-	// updateStudentGrade needs typing, so these tests check the file read/write functions it uses.
+	
 
 	TEST_CLASS(GradeFileTests)
 	{
@@ -256,7 +258,7 @@ namespace TestingfortheStudentGradeManager
 
 		TEST_METHOD(GoodLine_ReadCorrectly)
 		{
-			FILE* filePtr = NULL;
+			FILE* fPtr = NULL;
 			int id = 0;
 			int assignCount = 0;
 			int testCount = 0;
@@ -264,10 +266,10 @@ namespace TestingfortheStudentGradeManager
 			float tests[MAX_GRADES];
 
 			createGradeFileWithText("101 2 80.00 90.50 101 1 70.00\n");
-			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+			fopen_s(&fPtr, GRADE_TEST_FILE, "r");
 
-			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
-			fclose(filePtr);
+			int result = readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(fPtr);
 
 			Assert::AreEqual(1, result);
 			Assert::AreEqual(101, id);
@@ -280,7 +282,7 @@ namespace TestingfortheStudentGradeManager
 
 		TEST_METHOD(TwoLines_BothReadThenEnd)
 		{
-			FILE* filePtr = NULL;
+			FILE* fPtr = NULL;
 			int id = 0;
 			int assignCount = 0;
 			int testCount = 0;
@@ -288,18 +290,18 @@ namespace TestingfortheStudentGradeManager
 			float tests[MAX_GRADES];
 
 			createGradeFileWithText("101 2 80.00 90.00 101 0\n 101 0 101 1 70.00\n");
-			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+			fopen_s(&fPtr, GRADE_TEST_FILE, "r");
 
-			Assert::AreEqual(1, readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests));
-			Assert::AreEqual(1, readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests));
-			Assert::AreEqual(0, readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests));
-			fclose(filePtr);
+			Assert::AreEqual(1, readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests));
+			Assert::AreEqual(1, readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests));
+			Assert::AreEqual(0, readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests));
+			fclose(fPtr);
 		}
 
 		TEST_METHOD(OldBrokenFormat_LineNotRead)
 		{
 			// Numbers stuck together (90101) cannot be read as a grade line
-			FILE* filePtr = NULL;
+			FILE* fPtr = NULL;
 			int id = 0;
 			int assignCount = 0;
 			int testCount = 0;
@@ -307,17 +309,17 @@ namespace TestingfortheStudentGradeManager
 			float tests[MAX_GRADES];
 
 			createGradeFileWithText("101 2 80 90101 0\n");
-			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+			fopen_s(&fPtr, GRADE_TEST_FILE, "r");
 
-			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
-			fclose(filePtr);
+			int result = readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(fPtr);
 
 			Assert::AreEqual(0, result);
 		}
 
 		TEST_METHOD(TooManyGrades_LineNotRead)
 		{
-			FILE* filePtr = NULL;
+			FILE* fPtr = NULL;
 			int id = 0;
 			int assignCount = 0;
 			int testCount = 0;
@@ -325,17 +327,17 @@ namespace TestingfortheStudentGradeManager
 			float tests[MAX_GRADES];
 
 			createGradeFileWithText("101 21\n");
-			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+			fopen_s(&fPtr, GRADE_TEST_FILE, "r");
 
-			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
-			fclose(filePtr);
+			int result = readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(fPtr);
 
 			Assert::AreEqual(0, result);
 		}
 
 		TEST_METHOD(EmptyFile_NothingRead)
 		{
-			FILE* filePtr = NULL;
+			FILE* fPtr = NULL;
 			int id = 0;
 			int assignCount = 0;
 			int testCount = 0;
@@ -343,10 +345,10 @@ namespace TestingfortheStudentGradeManager
 			float tests[MAX_GRADES];
 
 			createGradeFileWithText("");
-			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+			fopen_s(&fPtr, GRADE_TEST_FILE, "r");
 
-			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
-			fclose(filePtr);
+			int result = readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(fPtr);
 
 			Assert::AreEqual(0, result);
 		}
@@ -354,7 +356,7 @@ namespace TestingfortheStudentGradeManager
 		TEST_METHOD(UpdateOneGrade_OnlyThatGradeChanges)
 		{
 			// Same steps as updateStudentGrade: read a line, change one grade, write the line back, read it again.
-			FILE* filePtr = NULL;
+			FILE* fPtr = NULL;
 			int id = 0;
 			int assignCount = 0;
 			int testCount = 0;
@@ -363,19 +365,19 @@ namespace TestingfortheStudentGradeManager
 
 			createGradeFileWithText("101 2 80.00 90.00 101 1 70.00\n");
 
-			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
-			readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
-			fclose(filePtr);
+			fopen_s(&fPtr, GRADE_TEST_FILE, "r");
+			readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(fPtr);
 
 			assign[1] = 95.0f;
 
-			fopen_s(&filePtr, GRADE_TEST_FILE, "w");
-			writeGradeLine(filePtr, id, assignCount, assign, testCount, tests);
-			fclose(filePtr);
+			fopen_s(&fPtr, GRADE_TEST_FILE, "w");
+			writeGradeLine(fPtr, id, assignCount, assign, testCount, tests);
+			fclose(fPtr);
 
-			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
-			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
-			fclose(filePtr);
+			fopen_s(&fPtr, GRADE_TEST_FILE, "r");
+			int result = readGradeLine(fPtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(fPtr);
 
 			Assert::AreEqual(1, result);
 			Assert::AreEqual(80.0f, assign[0], 0.01f);
@@ -567,5 +569,81 @@ namespace TestingfortheStudentGradeManager
 		{
 			Assert::AreEqual(0, isValidName(""));
 		}
+
 	};
+
+	
 }
+// Testing student grade registration
+TEST_CLASS(StudentGradeRegistrationTests)
+{
+public:
+
+	// Tests whether valid grades are accepted
+	TEST_METHOD(Test_17_ValidGrade_Accepted)
+	{
+		Assert::AreEqual(1, isValidGrade(80.0f));
+		Assert::AreEqual(1, isValidGrade(50.0f));
+		Assert::AreEqual(1, isValidGrade(100.0f));
+		Assert::AreEqual(1, isValidGrade(0.0f));
+	}
+
+	// Tests whether grades below zero are rejected
+	TEST_METHOD(Test_18_NegativeGrade_Rejected)
+	{
+		Assert::AreEqual(0, isValidGrade(-5.0f));
+	}
+
+	// Tests whether grades above 100 are rejected
+	TEST_METHOD(Test_19_GradeAbove100_Rejected)
+	{
+		Assert::AreEqual(0, isValidGrade(105.0f));
+	}
+
+	// Tests whether assignment and test grades are saved correctly
+	TEST_METHOD(Test_20_RegisteredGrades_SavedCorrectly)
+	{
+		FILE* fPtr = NULL;
+
+		float assignmentGrades[] = { 80.0f, 90.0f };
+		float testGrades[] = { 70.0f, 85.0f };
+
+		int id;
+		int assignCount;
+		int testCount;
+
+		float assign[MAX_GRADES];
+		float tests[MAX_GRADES];
+
+		// Opens the grade test file for writing
+		if (fopen_s(&fPtr, GRADE_TEST_FILE, "w") != 0 || fPtr == NULL)
+		{
+			Assert::Fail(L"Unable to open grade test file.");
+			return;
+		}
+
+		// Writes the student grades into the file
+		writeGradeLine(fPtr, 101, 2, assignmentGrades,
+			2, testGrades);
+
+		fclose(fPtr);
+
+		fopen_s(&fPtr, GRADE_TEST_FILE, "r");
+
+		int result = readGradeLine(fPtr, &id, &assignCount,
+			assign, &testCount, tests);
+
+		fclose(fPtr);
+
+		Assert::AreEqual(1, result);
+		Assert::AreEqual(101, id);
+		Assert::AreEqual(2, assignCount);
+		Assert::AreEqual(2, testCount);
+
+		Assert::AreEqual(80.0f, assign[0], 0.01f);
+		Assert::AreEqual(90.0f, assign[1], 0.01f);
+
+		Assert::AreEqual(70.0f, tests[0], 0.01f);
+		Assert::AreEqual(85.0f, tests[1], 0.01f);
+	}
+};

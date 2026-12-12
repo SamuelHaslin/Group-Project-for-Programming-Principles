@@ -5,6 +5,28 @@
 #include"search.h"
 #include "validation.h"
 
+// Checks whether a grade is within the accepted range
+int isValidGrade(float grade)
+{
+	if (grade >= 0 && grade <= 100)
+	{
+		return 1;
+	}
+
+	return 0;
+}
+
+// Calculates the average of student grades
+float calculateAverage(float total, int count)
+{
+	if (count <= 0)
+	{
+		return -1.0f;
+	}
+
+	return total / count;
+}
+
 //Check if the user entered a valid input on a single line 
 int lineCheck(int result, char next)
 {
@@ -19,7 +41,7 @@ int lineCheck(int result, char next)
 		return 1;
 	}
 
-	/*Clear any remaining character on the input line and 
+	/*Clear any remaining character on the input line and
 	clear invalid input so it doesn't affect the next scanf*/
 	scanf_s("%*[^\n]");
 	scanf_s("%*c");
@@ -31,15 +53,15 @@ int lineCheck(int result, char next)
 //checks if students exists in students.txt 
 int studentExists(int searchID)
 {
-	FILE* studentPtr = NULL; 
-	struct Student student; 
+	FILE* studentPtr = NULL;
+	struct Student student;
 
-	errno_t err = fopen_s(&studentPtr, "students.txt", "r"); 
+	errno_t err = fopen_s(&studentPtr, "students.txt", "r");
 
 	if (err != 0 || studentPtr == NULL)
 	{
-		printf("Unable to open students.txt. \n"); 
-		return 1; 
+		printf("Unable to open students.txt. \n");
+		return 1;
 	}
 
 	while (fscanf_s(studentPtr, "%d %49s %49s",
@@ -49,31 +71,31 @@ int studentExists(int searchID)
 	{
 		if (student.studentID == searchID)
 		{
-			fclose(studentPtr); 
-			return 1; 
+			fclose(studentPtr);
+			return 1;
 		}
 	}
 
-	fclose(studentPtr); 
-	return 0; 
+	fclose(studentPtr);
+	return 0;
 }
 
-int EnterGrades() 
+int EnterGrades()
 {
 	//Variable declaration 
-	int studentID; 
-	float temp; 
+	int studentID;
+	float temp;
 	int option;
-	int gradeCount; 
-	int validInput; 
-	int result; 
-	char next; 
+	int gradeCount;
+	int validInput;
+	int result;
+	char next;
 
 	//Initialize all assigment and test grades to 0 to start. 
-	struct grades studentGrades = { 0 }; 
+	struct grades studentGrades = { 0 };
 
 	//Asks for user to enter a student ID 
-	printf("\n Enter Student ID: "); 
+	printf("\n Enter Student ID: ");
 
 	//Infinite loop that continues asking the user to enter a valid student ID until they do. 
 	while (1)
@@ -82,12 +104,12 @@ int EnterGrades()
 		result = scanf_s("%d%c", &studentID, &next, 1);
 
 		//Checks if the input is valid 
-		validInput = lineCheck(result, next); 
+		validInput = lineCheck(result, next);
 
 		//Exits if there is no more input 
 		if (validInput == EOF)
 		{
-			return 0; 
+			return 0;
 		}
 
 		//Continue if the user entered a valid integer on one line 
@@ -96,9 +118,9 @@ int EnterGrades()
 			//Check if the student ID exists in students.txt
 			if (studentExists(studentID))
 			{
-				break;  
-			} 
-		
+				break;
+			}
+
 			printf("student ID not found. Please enter another student ID: ");
 		}
 		else
@@ -145,7 +167,7 @@ int EnterGrades()
 			printf("You can enter up to 20 grades at time.\n");
 			printf("Enter the amount of grades you would like to enter:\n");
 
-			/*Check if the input for the number of assignment grades the user wants to 
+			/*Check if the input for the number of assignment grades the user wants to
 			enter is valid.*/
 			while (1)
 			{
@@ -195,7 +217,7 @@ int EnterGrades()
 						}
 
 						//Checks if the input is between 0 and 100 
-						if (temp >= 0 && temp <= 100)
+						if (isValidGrade(temp))
 						{
 							break;
 						}
@@ -217,7 +239,7 @@ int EnterGrades()
 			//Asks how many grades the user wants to enter 
 			printf("You can only enter upto 20 grades at time.\n");
 			printf("Enter the amount of grades you would like to enter:\n");
-			
+
 			//Infinite loop to validate the number of test grades until the user enters the correct one. 
 			while (1)
 			{
@@ -267,7 +289,7 @@ int EnterGrades()
 						}
 
 						//checks if the valid input is between 0 and 100 
-						if (temp >= 0 && temp <= 100)
+						if (isValidGrade(temp))
 						{
 							break;
 						}
@@ -285,7 +307,7 @@ int EnterGrades()
 			break;
 		case 3:
 			//Cancel the grade-entry process and return to main menu 
-			printf("Grade entry cancelled.\n"); 
+			printf("Grade entry cancelled.\n");
 			return 0;
 		default:
 
@@ -293,11 +315,11 @@ int EnterGrades()
 			printf("Invalid option. Please select an option between 1 and 3.\n");
 			break;
 		}
-	} while (option < 1 || option > 3); 
+	} while (option < 1 || option > 3);
 
 	//Appends newly added grades to the grade file 
-	FILE* gradePtr; 
-	errno_t err = fopen_s(&gradePtr, "grades.txt", "a"); 
+	FILE* gradePtr;
+	errno_t err = fopen_s(&gradePtr, "grades.txt", "a");
 
 	//Checks if the file was opened successfully 
 	if ((err != 0) || gradePtr == NULL)
@@ -306,15 +328,15 @@ int EnterGrades()
 		return 1;
 	}
 	else
-		printf("File opened successfully\n"); 
+		printf("File opened successfully\n");
 
 	//save student ID and the number of assignment grades 
-	fprintf(gradePtr, " %d %d", studentID, 
+	fprintf(gradePtr, " %d %d", studentID,
 		studentGrades.assignCount);
 
 	for (int i = 0; i < studentGrades.assignCount; i++)
 	{
-		fprintf(gradePtr, " %.2f", studentGrades.assignGrades[i]); 
+		fprintf(gradePtr, " %.2f", studentGrades.assignGrades[i]);
 	}
 
 	//Save assigment grades to the file 
@@ -324,11 +346,11 @@ int EnterGrades()
 	//Save each test grade to the file 
 	for (int i = 0; i < studentGrades.testCount; i++)
 	{
-		fprintf(gradePtr, " %.2f", studentGrades.testGrades[i]); 
+		fprintf(gradePtr, " %.2f", studentGrades.testGrades[i]);
 	}
 
 	//Move to a new line after daving the grades 
-	fprintf(gradePtr, "\n"); 
+	fprintf(gradePtr, "\n");
 
 	//Close the file after writing the grades to the file 
 	fclose(gradePtr);
@@ -336,7 +358,7 @@ int EnterGrades()
 	//Print to the screen that the grades have been recorded. 
 	printf("Grades recorded successfully!\n");
 
-	return 0; 
+	return 0;
 }
 
 // Reads one line of grades.txt. A line looks like this:
@@ -487,7 +509,7 @@ void showStudentAverage(void)
 	if (assignCount > 0)
 	{
 		printf("Assignment average: %.2f (%d grades)\n",
-			(float)assignSum / assignCount, assignCount);
+			calculateAverage(assignSum, assignCount), assignCount);
 	}
 	else
 	{
@@ -497,7 +519,7 @@ void showStudentAverage(void)
 	if (testCount > 0)
 	{
 		printf("Test average: %.2f (%d grades)\n",
-			(float)testSum / testCount, testCount);
+			calculateAverage(testSum, testCount), testCount);
 	}
 	else
 	{
@@ -505,7 +527,7 @@ void showStudentAverage(void)
 	}
 
 	printf("Overall average: %.2f\n",
-		(float)(assignSum + testSum) / (assignCount + testCount));
+		calculateAverage(assignSum + testSum, assignCount + testCount));
 }
 
 //done by Sarah
