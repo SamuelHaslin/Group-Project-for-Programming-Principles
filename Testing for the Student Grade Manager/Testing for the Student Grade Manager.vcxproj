@@ -132,7 +132,7 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
     <ClCompile>
-      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
       <AdditionalIncludeDirectories>$(VCInstallDir)UnitTest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -168,16 +168,20 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="pch.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
-    </ClCompile>
+    <ClCompile Include="..\Group_Project_Student Grade Manager\grading.c" />
+    <ClCompile Include="..\Group_Project_Student Grade Manager\search.c" />
+    <ClCompile Include="..\Group_Project_Student Grade Manager\studentfile.c" />
+    <ClCompile Include="..\Group_Project_Student Grade Manager\update.c" />
+    <ClCompile Include="..\Group_Project_Student Grade Manager\validation.c" />
     <ClCompile Include="Testing for the Student Grade Manager.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="pch.h" />
+    <ClInclude Include="..\Group_Project_Student Grade Manager\grading.h" />
+    <ClInclude Include="..\Group_Project_Student Grade Manager\search.h" />
+    <ClInclude Include="..\Group_Project_Student Grade Manager\Student.h" />
+    <ClInclude Include="..\Group_Project_Student Grade Manager\studentfile.h" />
+    <ClInclude Include="..\Group_Project_Student Grade Manager\update.h" />
+    <ClInclude Include="..\Group_Project_Student Grade Manager\validation.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
