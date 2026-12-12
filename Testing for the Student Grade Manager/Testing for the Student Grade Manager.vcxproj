@@ -170,6 +170,7 @@
   <ItemGroup>
     <ClCompile Include="..\Group_Project_Student Grade Manager\grading.c" />
     <ClCompile Include="..\Group_Project_Student Grade Manager\search.c" />
+    <ClCompile Include="..\Group_Project_Student Grade Manager\student.c" />
     <ClCompile Include="..\Group_Project_Student Grade Manager\studentfile.c" />
     <ClCompile Include="..\Group_Project_Student Grade Manager\update.c" />
     <ClCompile Include="..\Group_Project_Student Grade Manager\validation.c" />
