@@ -41,8 +41,8 @@ A console program in C that manages student records and grades. Student records 
 | Member | Work |
 |---|---|
 | Dubem Mezzu Obinna-Esiowu | Validation (names, student ID, course code, score 0 to 100), search by ID and name, update student information, display all students with grades, student file loading and saving, this README, final zip check |
-| Samuel Sesay | Integration and merging, student averages, add student |
-| Sarah Mukhtaramed Shaikh | Main menu options, automated tests for Dubem's functions |
+| Samuel Sesay | Integration and merging, add student, deleting a student, validation of characters in the id of adding and deleting students, divided the tasks among the group members, testing for vanshika's functions |
+| Sarah Mukhtaramed Shaikh | Main menu options, Student averages, automated tests for Dubem's functions |
 | Vanshika Arora | Grade records: record a grade, update a grade, reading grade lines |
 
 ## Source files
@@ -64,33 +64,27 @@ Each row can be run by typing the input into the running program.
 
 | # | Where | Input | Expected result |
 |---|---|---|---|
-| 1 | Course code | `PROG71990` | Valid |
-| 2 | Course code | `prog71990` | Valid, stored as `PROG71990` |
-| 3 | Course code | `CS1` | Invalid (shorter than 4) |
-| 4 | Course code | `PROG719901234` | Invalid (longer than 12) |
-| 5 | Course code | `PROG 7199` | Invalid (space) |
-| 6 | Course code | `PROG-7199` | Invalid (symbol) |
-| 7 | Course code | empty | Invalid |
-| 8 | Student ID | `1` | Valid |
-| 9 | Student ID | `9999999` | Valid |
-| 10 | Student ID | `0` | Invalid |
-| 11 | Student ID | `10000000` | Invalid |
-| 12 | Student ID | `-5` | Invalid |
-| 13 | Name | `Mary-Jane` | Valid |
-| 14 | Name | `O'Brien` | Valid |
-| 15 | Name | `Anne2` | Invalid (digit) |
-| 16 | Name | empty | Invalid |
-| 17 | Score | `0` | Accepted |
-| 18 | Score | `100` | Accepted |
-| 19 | Score | `85.5` | Accepted |
-| 20 | Score | `101` | Rejected, asks again |
-| 21 | Score | `-1` | Rejected, asks again |
-| 22 | Score | `abc` | Rejected, asks again |
-| 23 | Main menu | `abc` | Error shown once, menu appears again |
-| 24 | Main menu | `10` | "select a number from 1 to 9" |
-| 25 | Search by ID | `abc`, then a real ID | Asks again, then finds the student |
-| 26 | Search by ID | An ID that does not exist | "No student with ID ... exists." |
-| 27 | Display all | Student with no grades | Row, then "No grades recorded." |
-| 28 | Display all | Student with grades | Row, then Assignments and Tests lines |
+| 1 | Student ID | `1` | Valid |
+| 2 | Student ID | `9999999` | Valid |
+| 3 | Student ID | `0` | Invalid |
+| 4 | Student ID | `10000000` | Invalid |
+| 5 | Student ID | `-5` | Invalid |
+| 6 | Name | `Mary-Jane` | Valid |
+| 7 | Name | `O'Brien` | Valid |
+| 8 | Name | `Anne2` | Invalid (digit) |
+| 9 | Name | empty | Invalid |
+| 10 | Score | `0` | Accepted |
+| 11 | Score | `100` | Accepted |
+| 12 | Score | `85.5` | Accepted |
+| 13 | Score | `101` | Rejected, asks again |
+| 14 | Score | `-1` | Rejected, asks again |
+| 15 | Score | `abc` | Rejected, asks again |
+| 16 | Main menu | `abc` | Error shown once, menu appears again |
+| 17 | Main menu | `10` | "select a number from 1 to 9" |
+| 18 | Main menu | `-1` | "Negative numbers are not allowed"|
+| 19 | Search by ID | `abc`, then a real ID | Asks again, then finds the student |
+| 20 | Search by ID | An ID that does not exist | "No student with ID ... exists." |
+| 21 | Display all | Student with no grades | Row, then "No grades recorded." |
+| 22 | Display all | Student with grades | Row, then Assignments and Tests lines |
 
 The same table is in `Test_Cases_Dubem.docx`.
