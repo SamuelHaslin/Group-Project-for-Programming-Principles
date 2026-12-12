@@ -96,7 +96,7 @@ namespace TestingfortheStudentGradeManager
 	{
 		FILE* filePtr = NULL;
 
-		freopen_s(&filePtr, "NULL", "r", stdin); 
+		freopen_s(&filePtr, "NUL", "r", stdin); 
 
 		fopen_s(&filePtr, "input_test.txt", "w");
 		if (filePtr != NULL)
@@ -659,8 +659,6 @@ namespace TestingfortheStudentGradeManager
 			Assert::AreEqual(0, findStudentById(0, &found));
 		}
 
-		// EXPECTED TO FAIL until leftover input is handled:
-		// "5005 extra" should be rejected, not saved as ID 5005 with first name "extra"
 		TEST_METHOD(IdWithExtraText_Rejected)
 		{
 			struct Student found;
@@ -673,82 +671,6 @@ namespace TestingfortheStudentGradeManager
 			Assert::AreEqual(0, findStudentById(5005, &found));
 		}
 	};
-
-	
-}
-// Testing student grade registration
-TEST_CLASS(StudentGradeRegistrationTests)
-{
-public:
-
-	// Tests whether valid grades are accepted
-	TEST_METHOD(Test_17_ValidGrade_Accepted)
-	{
-		Assert::AreEqual(1, isValidGrade(80.0f));
-		Assert::AreEqual(1, isValidGrade(50.0f));
-		Assert::AreEqual(1, isValidGrade(100.0f));
-		Assert::AreEqual(1, isValidGrade(0.0f));
-	}
-
-	// Tests whether grades below zero are rejected
-	TEST_METHOD(Test_18_NegativeGrade_Rejected)
-	{
-		Assert::AreEqual(0, isValidGrade(-5.0f));
-	}
-
-	// Tests whether grades above 100 are rejected
-	TEST_METHOD(Test_19_GradeAbove100_Rejected)
-	{
-		Assert::AreEqual(0, isValidGrade(105.0f));
-	}
-
-	// Tests whether assignment and test grades are saved correctly
-	TEST_METHOD(Test_20_RegisteredGrades_SavedCorrectly)
-	{
-		FILE* fPtr = NULL;
-
-		float assignmentGrades[] = { 80.0f, 90.0f };
-		float testGrades[] = { 70.0f, 85.0f };
-
-		int id;
-		int assignCount;
-		int testCount;
-
-		float assign[MAX_GRADES];
-		float tests[MAX_GRADES];
-
-		// Opens the grade test file for writing
-		if (fopen_s(&fPtr, GRADE_TEST_FILE, "w") != 0 || fPtr == NULL)
-		{
-			Assert::Fail(L"Unable to open grade test file.");
-			return;
-		}
-
-		// Writes the student grades into the file
-		writeGradeLine(fPtr, 101, 2, assignmentGrades,
-			2, testGrades);
-
-		fclose(fPtr);
-
-		fopen_s(&fPtr, GRADE_TEST_FILE, "r");
-
-		int result = readGradeLine(fPtr, &id, &assignCount,
-			assign, &testCount, tests);
-
-		fclose(fPtr);
-
-		Assert::AreEqual(1, result);
-		Assert::AreEqual(101, id);
-		Assert::AreEqual(2, assignCount);
-		Assert::AreEqual(2, testCount);
-
-		Assert::AreEqual(80.0f, assign[0], 0.01f);
-		Assert::AreEqual(90.0f, assign[1], 0.01f);
-
-		Assert::AreEqual(70.0f, tests[0], 0.01f);
-		Assert::AreEqual(85.0f, tests[1], 0.01f);
-	}
-};
 
 	//Remove student
 
@@ -865,8 +787,6 @@ public:
 			Assert::AreEqual(-1, countLines());
 		}
 
-		// EXPECTED TO FAIL until searchID is no longer used before it is set.
-		// The extra "2" lines stop the test from looping forever if the bug triggers.
 		TEST_METHOD(InvalidId_ThenValidIdRemoved)
 		{
 			struct Student found;
@@ -881,5 +801,81 @@ public:
 			Assert::AreEqual(0, findStudentById(102, &found));
 		}
 	};
+
+
+// Testing student grade registration
+TEST_CLASS(StudentGradeRegistrationTests)
+{
+public:
+
+	// Tests whether valid grades are accepted
+	TEST_METHOD(Test_17_ValidGrade_Accepted)
+	{
+		Assert::AreEqual(1, isValidGrade(80.0f));
+		Assert::AreEqual(1, isValidGrade(50.0f));
+		Assert::AreEqual(1, isValidGrade(100.0f));
+		Assert::AreEqual(1, isValidGrade(0.0f));
+	}
+
+	// Tests whether grades below zero are rejected
+	TEST_METHOD(Test_18_NegativeGrade_Rejected)
+	{
+		Assert::AreEqual(0, isValidGrade(-5.0f));
+	}
+
+	// Tests whether grades above 100 are rejected
+	TEST_METHOD(Test_19_GradeAbove100_Rejected)
+	{
+		Assert::AreEqual(0, isValidGrade(105.0f));
+	}
+
+	// Tests whether assignment and test grades are saved correctly
+	TEST_METHOD(Test_20_RegisteredGrades_SavedCorrectly)
+	{
+		FILE* fPtr = NULL;
+
+		float assignmentGrades[] = { 80.0f, 90.0f };
+		float testGrades[] = { 70.0f, 85.0f };
+
+		int id;
+		int assignCount;
+		int testCount;
+
+		float assign[MAX_GRADES];
+		float tests[MAX_GRADES];
+
+		// Opens the grade test file for writing
+		if (fopen_s(&fPtr, GRADE_TEST_FILE, "w") != 0 || fPtr == NULL)
+		{
+			Assert::Fail(L"Unable to open grade test file.");
+			return;
+		}
+
+		// Writes the student grades into the file
+		writeGradeLine(fPtr, 101, 2, assignmentGrades,
+			2, testGrades);
+
+		fclose(fPtr);
+
+		fopen_s(&fPtr, GRADE_TEST_FILE, "r");
+
+		int result = readGradeLine(fPtr, &id, &assignCount,
+			assign, &testCount, tests);
+
+		fclose(fPtr);
+
+		Assert::AreEqual(1, result);
+		Assert::AreEqual(101, id);
+		Assert::AreEqual(2, assignCount);
+		Assert::AreEqual(2, testCount);
+
+		Assert::AreEqual(80.0f, assign[0], 0.01f);
+		Assert::AreEqual(90.0f, assign[1], 0.01f);
+
+		Assert::AreEqual(70.0f, tests[0], 0.01f);
+		Assert::AreEqual(85.0f, tests[1], 0.01f);
+	}
+};
+
 
 }
