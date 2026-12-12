@@ -41,8 +41,8 @@ A console program in C that manages student records and grades. Student records 
 | Member | Work |
 |---|---|
 | Dubem Mezzu Obinna-Esiowu | Validation (names, student ID, course code, score 0 to 100), search by ID and name, update student information, display all students with grades, student file loading and saving, this README, final zip check |
-| Samuel Sesay | Integration and merging, student averages, add student |
-| Sarah Mukhtaramed Shaikh | Main menu options, automated tests for Dubem's functions |
+| Samuel Sesay | Integration and merging, add student, deleting a student, validation of characters in the id of adding and deleting students, divided the tasks among the group members, testing for vanshika's functions |
+| Sarah Mukhtaramed Shaikh | Main menu options, Student averages, automated tests for Dubem's functions |
 | Vanshika Arora | Grade records: record a grade, update a grade, reading grade lines |
 
 ## Source files
@@ -88,6 +88,7 @@ Each row can be run by typing the input into the running program.
 | 22 | Score | `abc` | Rejected, asks again |
 | 23 | Main menu | `abc` | Error shown once, menu appears again |
 | 24 | Main menu | `10` | "select a number from 1 to 9" |
+| 25 | Main menu | `-1` | "Negative numbers are not allowed"|
 | 25 | Search by ID | `abc`, then a real ID | Asks again, then finds the student |
 | 26 | Search by ID | An ID that does not exist | "No student with ID ... exists." |
 | 27 | Display all | Student with no grades | Row, then "No grades recorded." |

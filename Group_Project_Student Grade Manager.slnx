@@ -4,5 +4,4 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="Group_Project_Student Grade Manager/Group_Project_Student Grade Manager.vcxproj" Id="b5bd7324-2bc3-4058-af03-3e2975652cc3" />
-  <Project Path="Testing for the Student Grade Manager/Testing for the Student Grade Manager.vcxproj" />
 </Solution>
