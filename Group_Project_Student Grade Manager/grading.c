@@ -5,6 +5,29 @@
 #include"search.h"
 #include "validation.h"
 
+//Check if the user entered a valid input on a single line 
+int lineCheck(int result, char next)
+{
+	//Checks if the end of the input has been reached 
+	if (result == EOF)
+	{
+		return EOF;
+	}
+	/*Checks if two values were successfully read.*/
+	if (result == 2 && next == '\n')
+	{
+		return 1;
+	}
+
+	/*Clear any remaining character on the input line and 
+	clear invalid input so it doesn't affect the next scanf*/
+	scanf_s("%*[^\n]");
+	scanf_s("%*c");
+
+	return 0;
+}
+
+
 //checks if students exists in students.txt 
 int studentExists(int searchID)
 {
@@ -37,40 +60,50 @@ int studentExists(int searchID)
 
 int EnterGrades() 
 {
+	//Variable declaration 
 	int studentID; 
 	float temp; 
 	int option;
 	int gradeCount; 
 	int validInput; 
+	int result; 
+	char next; 
 
+	//Initialize all assigment and test grades to 0 to start. 
 	struct grades studentGrades = { 0 }; 
 
-	//Ask for student's ID 
+	//Asks for user to enter a student ID 
 	printf("\n Enter Student ID: "); 
 
-	validInput = scanf_s("%d", &studentID); 
-
-	while (validInput != 1)
+	//Infinite loop that continues asking the user to enter a valid student ID until they do. 
+	while (1)
 	{
-		printf("Invalid Student ID. Please enter a valid ID: "); 
+		/*Read the student ID and next character. %c is used to check if the user pressed enter. HOW?*/
+		result = scanf_s("%d%c", &studentID, &next, 1);
 
-		scanf_s("%*s"); 
+		//Checks if the input is valid 
+		validInput = lineCheck(result, next); 
 
-		validInput = scanf_s("%d", &studentID); 
-	}
-
-	//Check if the student exists 
-	while (!studentExists(studentID))
-	{
-		printf("Sutdent ID not found. Please enter another student ID: "); 
-
-		validInput = scanf_s("%d", &studentID); 
-
-		while (validInput != 1)
+		//Exits if there is no more input 
+		if (validInput == EOF)
 		{
-			printf("Invalid Student ID. Please try again: "); 
-			scanf_s("%*s"); 
-			validInput = scanf_s("%d", &studentID); 
+			return 0; 
+		}
+
+		//Continue if the user entered a valid integer on one line 
+		if (validInput == 1)
+		{
+			//Check if the student ID exists in students.txt
+			if (studentExists(studentID))
+			{
+				break;  
+			} 
+		
+			printf("student ID not found. Please enter another student ID: ");
+		}
+		else
+		{
+			printf("Invalid Student ID. Please enter a valid ID: ");
 		}
 	}
 
@@ -82,109 +115,191 @@ int EnterGrades()
 		printf("2. Test grades\n");
 		printf("3. Cancel\n");
 		printf("Please enter an option: ");
-		validInput = scanf_s("%d", &option);
 
-		while (validInput != 1)
+		//Infinite loop that keeps asking the user for a menu option until they enter a valid choice. 
+		while (1)
 		{
-			printf("Invalid option. Please enter a new option: ");
+			//Read input from user and check if the input is valid 
+			result = scanf_s("%d%c", &option, &next, 1);
+			validInput = lineCheck(result, next);
 
-			scanf_s("%*s");
+			//Exit if there is no more input 
+			if (validInput == EOF)
+			{
+				return 0;
+			}
 
-			validInput = scanf_s("%d", &option);
+			//Checks if the entered option is a valid integer from 1 to 3 
+			if (validInput == 1 && option >= 1 && option <= 3)
+			{
+				break;
+			}
+			printf("Invalid option. Please enter an option between 1 and 3: ");
 		}
+
 
 		switch (option)
 		{
 		case 1:
-
+			//Ask how many assigments the user wants to ente r
 			printf("You can enter up to 20 grades at time.\n");
 			printf("Enter the amount of grades you would like to enter:\n");
-			scanf_s("%d", &gradeCount);
 
-			//Recieve and store student grades 
-			printf("Please enter your students grades below: \n");
-
-			for (int i = 0; i < gradeCount; i++)
+			/*Check if the input for the number of assignment grades the user wants to 
+			enter is valid.*/
+			while (1)
 			{
-				//Recieve Assignment grades from user 
-				printf("Assignment %d grade (-1 to cancel): ", i + 1);
+				result = scanf_s("%d%c", &gradeCount, &next, 1);
+				validInput = lineCheck(result, next);
 
-				validInput = scanf_s("%f", &temp);
-
-				if (temp == -1)
+				if (validInput == EOF)
 				{
-					printf("Grade entry cancelled.\n"); 
-					return 0; 
-				}
-
-				//Invalid input check: 
-				while (validInput != 1 || temp < 0 || temp > 100)
-				{
-					printf("Invalid grade. Please enter a grade between 0 and 100: ");
-
-					//Reset input buffer 
-					scanf_s("%*s");
-
-					validInput = scanf_s("%f", &temp);
-				}
-
-				studentGrades.assignGrades[i] = temp;
-			}
-
-			studentGrades.assignCount = gradeCount;
-			break;
-
-		case 2:
-			printf("You can only enter upto 20 grades at time.\n");
-			printf("Enter the amount of grades you would like to enter:\n");
-			scanf_s("%d", &gradeCount);
-
-			//Recieve and store student grades 
-			printf("Please enter your students grades below: \n");
-
-			for (int i = 0; i < gradeCount; i++)
-			{
-				//Recieve test grades from user 
-				printf("Test %d grade (-1 to cancel): ", i + 1);
-
-				validInput = scanf_s("%f", &temp);
-
-				if (temp == -1)
-				{
-					printf("Grade entry cancelled.\n");
 					return 0;
 				}
 
-				//Invalid input check: 
-				while (validInput != 1 || temp < 0 || temp > 100)
+				//Checks if grade count is between 1 and 20
+				if (validInput == 1 && gradeCount >= 1 && gradeCount <= 20)
 				{
-					printf("Invalid grade. Please enter a grade between 0 and 100: ");
-
-					//Reset input buffer 
-					scanf_s("%*s");
-
-					validInput = scanf_s("%f", &temp);
+					break;
 				}
 
+				printf("Invalid amount. Please enter a number between 1 and 20: ");
+			}
+
+			//Asks the user to enter the assignment grades 
+			printf("Please enter your students grades below: \n");
+
+			//Asks the user to enter the requested number of assignment grades 
+			for (int i = 0; i < gradeCount; i++)
+			{
+				printf("Assignment %d grade (-1 to cancel): ", i + 1);
+
+				//Checks if the assignment grade entered is valid 
+				while (1)
+				{
+					result = scanf_s("%f%c", &temp, &next, 1);
+					validInput = lineCheck(result, next);
+
+					if (validInput == EOF)
+					{
+						return 0;
+					}
+
+					if (validInput == 1)
+					{
+						//Exits if the user enter -1 and cancels the grade entry 
+						if (temp == -1)
+						{
+							printf("Grade entry cancelled.\n");
+							return 0;
+						}
+
+						//Checks if the input is between 0 and 100 
+						if (temp >= 0 && temp <= 100)
+						{
+							break;
+						}
+					}
+
+					printf("Invalid grade. Please enter a grade between 0 and 100: ");
+				}
+
+				//Stores the valid assignment grades in the array 
+				studentGrades.assignGrades[i] = temp;
+			}
+
+			//Stores the total number of assignment grades entered 
+			studentGrades.assignCount = gradeCount;
+			break;
+
+
+		case 2:
+			//Asks how many grades the user wants to enter 
+			printf("You can only enter upto 20 grades at time.\n");
+			printf("Enter the amount of grades you would like to enter:\n");
+			
+			//Infinite loop to validate the number of test grades until the user enters the correct one. 
+			while (1)
+			{
+				result = scanf_s("%d%c", &gradeCount, &next, 1);
+				validInput = lineCheck(result, next);
+
+				if (validInput == EOF)
+				{
+					return 0;
+				}
+				//Cechk if the input is between 1 and 20
+				if (validInput == 1 && gradeCount >= 1 && gradeCount <= 20)
+				{
+					break;
+				}
+
+				printf("Invalid amount. Please enter a number between 1 and 20: ");
+			}
+
+			//Asks the user to enter the test grades 
+			printf("Please enter your students grades below: \n");
+
+			for (int i = 0; i < gradeCount; i++)
+			{
+				printf("Test %d grade (-1 to cancel): ", i + 1);
+
+				//Infinite loop to valide the test grades entered by the user 
+				while (1)
+				{
+					//Read grade from user and check if the input is valid
+					result = scanf_s("%f%c", &temp, &next, 1);
+					validInput = lineCheck(result, next);
+
+					if (validInput == EOF)
+					{
+						return 0;
+					}
+
+					//check if the input is valid 
+					if (validInput == 1)
+					{
+						//Cancels grade entry if the user enter -1 
+						if (temp == -1)
+						{
+							printf("Grade entry cancelled.\n");
+							return 0;
+						}
+
+						//checks if the valid input is between 0 and 100 
+						if (temp >= 0 && temp <= 100)
+						{
+							break;
+						}
+					}
+
+					printf("Invalid grade. Please enter a grade between 0 and 100: ");
+				}
+
+				//Adds the valid test grade to the array 
 				studentGrades.testGrades[i] = temp;
 			}
 
+			//Stores the total number of test grades entered 
 			studentGrades.testCount = gradeCount;
 			break;
-
 		case 3:
+			//Cancel the grade-entry process and return to main menu 
 			printf("Grade entry cancelled.\n"); 
 			return 0;
 		default:
+
+			//Prints an error to the screen if an invalid menu option is selected 
 			printf("Invalid option. Please select an option between 1 and 3.\n");
 			break;
 		}
 	} while (option < 1 || option > 3); 
 
-	//Enter result into student file
+	//Appends newly added grades to the grade file 
 	FILE* gradePtr; 
 	errno_t err = fopen_s(&gradePtr, "grades.txt", "a"); 
 
+	//Checks if the file was opened successfully 
 	if ((err != 0) || gradePtr == NULL)
 	{
 		printf("unable to open grades.txt.\n");
@@ -193,7 +308,7 @@ int EnterGrades()
 	else
 		printf("File opened successfully\n"); 
 
-	//save student ID and assignment grades 
+	//save student ID and the number of assignment grades 
 	fprintf(gradePtr, " %d %d", studentID, 
 		studentGrades.assignCount);
 
@@ -202,25 +317,27 @@ int EnterGrades()
 		fprintf(gradePtr, " %.2f", studentGrades.assignGrades[i]); 
 	}
 
-	//Save student ID and assignment grades 
+	//Save assigment grades to the file 
 	fprintf(gradePtr, " %d %d", studentID,
 		studentGrades.testCount);
 
+	//Save each test grade to the file 
 	for (int i = 0; i < studentGrades.testCount; i++)
 	{
 		fprintf(gradePtr, " %.2f", studentGrades.testGrades[i]); 
 	}
 
+	//Move to a new line after daving the grades 
 	fprintf(gradePtr, "\n"); 
 
+	//Close the file after writing the grades to the file 
 	fclose(gradePtr);
 
+	//Print to the screen that the grades have been recorded. 
 	printf("Grades recorded successfully!\n");
 
 	return 0; 
 }
-
-//Add proper invalid input check 
 
 // Reads one line of grades.txt. A line looks like this:
 // ID assignCount grades... ID testCount grades...
@@ -284,6 +401,7 @@ void writeGradeLine(FILE* ptr, int id, int assignCount, float assignGrades[],
 	fprintf(ptr, "\n");
 }
 
+//Done by Sarah
 // Menu option 5
 void showStudentAverage(void)
 {
@@ -390,6 +508,7 @@ void showStudentAverage(void)
 		(float)(assignSum + testSum) / (assignCount + testCount));
 }
 
+//done by Sarah
 // Menu option 8
 void updateStudentGrade(void)
 {

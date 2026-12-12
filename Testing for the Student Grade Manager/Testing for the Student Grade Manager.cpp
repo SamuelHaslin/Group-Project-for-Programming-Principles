@@ -1,30 +1,571 @@
-#include "pch.h"
+// made by Sarah
 #include "CppUnitTest.h"
+#include <stdio.h>
+#include <string.h>
 
 extern "C"
 {
-	#include "grading.h"
-}
-int isValidGrade(float grade);
+#include "../Group_Project_Student Grade Manager/student.h"
+#include "../Group_Project_Student Grade Manager/studentfile.h"
+#include "../Group_Project_Student Grade Manager/search.h"
+#include "../Group_Project_Student Grade Manager/update.h"
+#include "../Group_Project_Student Grade Manager/validation.h"
+#include "../Group_Project_Student Grade Manager/grading.h"
 
-float calculateAverage(float grades[], int count);
+	// These two are written in grading.c but are not listed in grading.h
+	int readGradeLine(FILE* ptr, int* id, int* assignCount, float assignGrades[],
+		int* testCount, float testGrades[]);
+	void writeGradeLine(FILE* ptr, int id, int assignCount, float assignGrades[],
+		int testCount, float testGrades[]);
+}
 
 using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
+// The grade tests use their own file, so the real grades.txt is never touched
+#define GRADE_TEST_FILE "grades_test.txt"
+
 namespace TestingfortheStudentGradeManager
 {
-	TEST_CLASS(TestingfortheStudentGradeManager)
+
+	// Makes a fresh students.txt with three known students
+	void createStudentFile()
+	{
+		FILE* filePtr = NULL;
+		fopen_s(&filePtr, "students.txt", "w");
+		if (filePtr != NULL)
+		{
+			fprintf(filePtr, "101 Sarah Shaikh\n");
+			fprintf(filePtr, "102 Ali Khan\n");
+			fprintf(filePtr, "103 Maria Lopez\n");
+			fclose(filePtr);
+		}
+	}
+
+	// Makes a students.txt where the second line is badly formatted
+	void createBadStudentFile()
+	{
+		FILE* filePtr = NULL;
+		fopen_s(&filePtr, "students.txt", "w");
+		if (filePtr != NULL)
+		{
+			fprintf(filePtr, "101 Sarah Shaikh\n");
+			fprintf(filePtr, "abc def ghi\n");
+			fprintf(filePtr, "102 Ali Khan\n");
+			fclose(filePtr);
+		}
+	}
+
+	// Counts the lines in students.txt
+	int countLines()
+	{
+		FILE* filePtr = NULL;
+		char line[200];
+		int count = 0;
+
+		fopen_s(&filePtr, "students.txt", "r");
+		if (filePtr == NULL)
+		{
+			return -1;
+		}
+		while (fgets(line, sizeof(line), filePtr) != NULL)
+		{
+			count++;
+		}
+		fclose(filePtr);
+		return count;
+	}
+
+	// Makes the grade test file with exactly this text inside
+	void createGradeFileWithText(const char* text)
+	{
+		FILE* filePtr = NULL;
+		fopen_s(&filePtr, GRADE_TEST_FILE, "w");
+		if (filePtr != NULL)
+		{
+			fprintf(filePtr, "%s", text);
+			fclose(filePtr);
+		}
+	}
+
+	//Search by ID
+
+	TEST_CLASS(SearchByIdTests)
 	{
 	public:
-		
-		// Tests whether valid student grades are accepted
-		TEST_METHOD(TestValidStudentGrades)
+
+		TEST_METHOD(IdExists_StudentFound)
 		{
-			Assert::AreEqual(1, isValidGrade(85.0f));
-			Assert::AreEqual(1, isValidGrade(50.0f));
-			Assert::AreEqual(1, isValidGrade(0.0f));
-			Assert::AreEqual(1, isValidGrade(100.0f));
+			struct Student found;
+			createStudentFile();
+
+			int result = findStudentById(102, &found);
+
+			Assert::AreEqual(1, result);
+			Assert::AreEqual(102, found.studentID);
+			Assert::AreEqual(0, strcmp(found.firstName, "Ali"));
+			Assert::AreEqual(0, strcmp(found.lastName, "Khan"));
 		}
 
+		TEST_METHOD(IdDoesNotExist_NotFound)
+		{
+			struct Student found;
+			createStudentFile();
+
+			Assert::AreEqual(0, findStudentById(999, &found));
+		}
+
+		TEST_METHOD(FileMissing_NotFound)
+		{
+			struct Student found;
+			remove("students.txt");
+
+			Assert::AreEqual(0, findStudentById(101, &found));
+		}
+	};
+
+	//Search by name
+
+	TEST_CLASS(SearchByNameTests)
+	{
+	public:
+
+		TEST_METHOD(ExactName_StudentFound)
+		{
+			struct Student found;
+			createStudentFile();
+
+			int result = findStudentByName("Maria", "Lopez", &found);
+
+			Assert::AreEqual(1, result);
+			Assert::AreEqual(103, found.studentID);
+		}
+
+		TEST_METHOD(DifferentCase_NotFound)
+		{
+			// The name search is case sensitive, so this must not match
+			struct Student found;
+			createStudentFile();
+
+			Assert::AreEqual(0, findStudentByName("sarah", "SHAIKH", &found));
+		}
+
+		TEST_METHOD(WrongLastName_NotFound)
+		{
+			struct Student found;
+			createStudentFile();
+
+			Assert::AreEqual(0, findStudentByName("Sarah", "Khan", &found));
+		}
+
+		TEST_METHOD(UnknownName_NotFound)
+		{
+			struct Student found;
+			createStudentFile();
+
+			Assert::AreEqual(0, findStudentByName("John", "Smith", &found));
+		}
+	};
+
+	//Update student information
+
+	TEST_CLASS(UpdateStudentTests)
+	{
+	public:
+
+		TEST_METHOD(ValidNames_UpdateOk)
+		{
+			struct Student found;
+			createStudentFile();
+
+			int result = updateStudentRecord(102, "Omar", "Ahmed");
+
+			Assert::AreEqual(UPDATE_OK, result);
+
+			findStudentById(102, &found);
+			Assert::AreEqual(102, found.studentID);
+			Assert::AreEqual(0, strcmp(found.firstName, "Omar"));
+			Assert::AreEqual(0, strcmp(found.lastName, "Ahmed"));
+		}
+
+		TEST_METHOD(OtherStudentsNotChanged)
+		{
+			struct Student found;
+			createStudentFile();
+
+			updateStudentRecord(102, "Omar", "Ahmed");
+
+			findStudentById(101, &found);
+			Assert::AreEqual(0, strcmp(found.firstName, "Sarah"));
+			Assert::AreEqual(0, strcmp(found.lastName, "Shaikh"));
+			Assert::AreEqual(3, countLines());
+		}
+
+		TEST_METHOD(IdDoesNotExist_NotFoundCode)
+		{
+			createStudentFile();
+
+			Assert::AreEqual(UPDATE_NOT_FOUND, updateStudentRecord(999, "Omar", "Ahmed"));
+		}
+
+		TEST_METHOD(NameWithDigit_InvalidInput)
+		{
+			struct Student found;
+			createStudentFile();
+
+			int result = updateStudentRecord(102, "Omar1", "Ahmed");
+
+			Assert::AreEqual(UPDATE_INVALID_INPUT, result);
+
+			// The old name must still be there
+			findStudentById(102, &found);
+			Assert::AreEqual(0, strcmp(found.firstName, "Ali"));
+		}
+
+		TEST_METHOD(EmptyName_InvalidInput)
+		{
+			createStudentFile();
+
+			Assert::AreEqual(UPDATE_INVALID_INPUT, updateStudentRecord(102, "", "Ahmed"));
+		}
+
+		TEST_METHOD(FileMissing_FileError)
+		{
+			remove("students.txt");
+
+			Assert::AreEqual(UPDATE_FILE_ERROR, updateStudentRecord(102, "Omar", "Ahmed"));
+		}
+
+		TEST_METHOD(BadLineInFile_FileErrorAndFileNotErased)
+		{
+			createBadStudentFile();
+
+			int result = updateStudentRecord(101, "Omar", "Ahmed");
+
+			Assert::AreEqual(UPDATE_FILE_ERROR, result);
+			// The file must still have its 3 lines
+			Assert::AreEqual(3, countLines());
+		}
+	};
+
+	//Update student grades
+	// updateStudentGrade needs typing, so these tests check the file read/write functions it uses.
+
+	TEST_CLASS(GradeFileTests)
+	{
+	public:
+
+		TEST_METHOD(GoodLine_ReadCorrectly)
+		{
+			FILE* filePtr = NULL;
+			int id = 0;
+			int assignCount = 0;
+			int testCount = 0;
+			float assign[MAX_GRADES];
+			float tests[MAX_GRADES];
+
+			createGradeFileWithText("101 2 80.00 90.50 101 1 70.00\n");
+			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+
+			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(filePtr);
+
+			Assert::AreEqual(1, result);
+			Assert::AreEqual(101, id);
+			Assert::AreEqual(2, assignCount);
+			Assert::AreEqual(1, testCount);
+			Assert::AreEqual(80.0f, assign[0], 0.01f);
+			Assert::AreEqual(90.5f, assign[1], 0.01f);
+			Assert::AreEqual(70.0f, tests[0], 0.01f);
+		}
+
+		TEST_METHOD(TwoLines_BothReadThenEnd)
+		{
+			FILE* filePtr = NULL;
+			int id = 0;
+			int assignCount = 0;
+			int testCount = 0;
+			float assign[MAX_GRADES];
+			float tests[MAX_GRADES];
+
+			createGradeFileWithText("101 2 80.00 90.00 101 0\n 101 0 101 1 70.00\n");
+			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+
+			Assert::AreEqual(1, readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests));
+			Assert::AreEqual(1, readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests));
+			Assert::AreEqual(0, readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests));
+			fclose(filePtr);
+		}
+
+		TEST_METHOD(OldBrokenFormat_LineNotRead)
+		{
+			// Numbers stuck together (90101) cannot be read as a grade line
+			FILE* filePtr = NULL;
+			int id = 0;
+			int assignCount = 0;
+			int testCount = 0;
+			float assign[MAX_GRADES];
+			float tests[MAX_GRADES];
+
+			createGradeFileWithText("101 2 80 90101 0\n");
+			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+
+			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(filePtr);
+
+			Assert::AreEqual(0, result);
+		}
+
+		TEST_METHOD(TooManyGrades_LineNotRead)
+		{
+			FILE* filePtr = NULL;
+			int id = 0;
+			int assignCount = 0;
+			int testCount = 0;
+			float assign[MAX_GRADES];
+			float tests[MAX_GRADES];
+
+			createGradeFileWithText("101 21\n");
+			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+
+			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(filePtr);
+
+			Assert::AreEqual(0, result);
+		}
+
+		TEST_METHOD(EmptyFile_NothingRead)
+		{
+			FILE* filePtr = NULL;
+			int id = 0;
+			int assignCount = 0;
+			int testCount = 0;
+			float assign[MAX_GRADES];
+			float tests[MAX_GRADES];
+
+			createGradeFileWithText("");
+			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+
+			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(filePtr);
+
+			Assert::AreEqual(0, result);
+		}
+
+		TEST_METHOD(UpdateOneGrade_OnlyThatGradeChanges)
+		{
+			// Same steps as updateStudentGrade: read a line, change one grade, write the line back, read it again.
+			FILE* filePtr = NULL;
+			int id = 0;
+			int assignCount = 0;
+			int testCount = 0;
+			float assign[MAX_GRADES];
+			float tests[MAX_GRADES];
+
+			createGradeFileWithText("101 2 80.00 90.00 101 1 70.00\n");
+
+			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+			readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(filePtr);
+
+			assign[1] = 95.0f;
+
+			fopen_s(&filePtr, GRADE_TEST_FILE, "w");
+			writeGradeLine(filePtr, id, assignCount, assign, testCount, tests);
+			fclose(filePtr);
+
+			fopen_s(&filePtr, GRADE_TEST_FILE, "r");
+			int result = readGradeLine(filePtr, &id, &assignCount, assign, &testCount, tests);
+			fclose(filePtr);
+
+			Assert::AreEqual(1, result);
+			Assert::AreEqual(80.0f, assign[0], 0.01f);
+			Assert::AreEqual(95.0f, assign[1], 0.01f);
+			Assert::AreEqual(70.0f, tests[0], 0.01f);
+		}
+	};
+
+	//Loading all students
+	// displayAllStudents only prints, so these tests check loadStudents, which gives it the list of students.
+
+	TEST_CLASS(LoadStudentsTests)
+	{
+	public:
+
+		TEST_METHOD(ThreeStudents_AllLoaded)
+		{
+			struct Student list[MAX_STUDENTS];
+			int complete = 0;
+			createStudentFile();
+
+			int count = loadStudents(list, MAX_STUDENTS, &complete);
+
+			Assert::AreEqual(3, count);
+			Assert::AreEqual(1, complete);
+			Assert::AreEqual(101, list[0].studentID);
+			Assert::AreEqual(0, strcmp(list[2].lastName, "Lopez"));
+		}
+
+		TEST_METHOD(EmptyFile_ZeroStudents)
+		{
+			struct Student list[MAX_STUDENTS];
+			int complete = 0;
+			FILE* filePtr = NULL;
+
+			fopen_s(&filePtr, "students.txt", "w");
+			fclose(filePtr);
+
+			int count = loadStudents(list, MAX_STUDENTS, &complete);
+
+			Assert::AreEqual(0, count);
+			Assert::AreEqual(1, complete);
+		}
+
+		TEST_METHOD(FileMissing_MinusOne)
+		{
+			struct Student list[MAX_STUDENTS];
+			int complete = 0;
+			remove("students.txt");
+
+			Assert::AreEqual(-1, loadStudents(list, MAX_STUDENTS, &complete));
+		}
+
+		TEST_METHOD(BadLine_StopsEarlyAndNotComplete)
+		{
+			struct Student list[MAX_STUDENTS];
+			int complete = 1;
+			createBadStudentFile();
+
+			int count = loadStudents(list, MAX_STUDENTS, &complete);
+
+			Assert::AreEqual(1, count);
+			Assert::AreEqual(0, complete);
+		}
+
+		TEST_METHOD(SaveThenLoad_SameStudents)
+		{
+			struct Student list[MAX_STUDENTS];
+			struct Student saved[2];
+			int complete = 0;
+
+			saved[0].studentID = 201;
+			strcpy_s(saved[0].firstName, sizeof(saved[0].firstName), "Eva");
+			strcpy_s(saved[0].lastName, sizeof(saved[0].lastName), "Green");
+			saved[1].studentID = 202;
+			strcpy_s(saved[1].firstName, sizeof(saved[1].firstName), "Tom");
+			strcpy_s(saved[1].lastName, sizeof(saved[1].lastName), "Brown");
+
+			Assert::AreEqual(1, saveStudents(saved, 2));
+
+			int count = loadStudents(list, MAX_STUDENTS, &complete);
+
+			Assert::AreEqual(2, count);
+			Assert::AreEqual(202, list[1].studentID);
+			Assert::AreEqual(0, strcmp(list[1].firstName, "Tom"));
+		}
+	};
+
+	//test cases given by Dubem #1 to #7: course code
+
+	TEST_CLASS(CourseCodeTests)
+	{
+	public:
+
+		TEST_METHOD(Test01_ValidCode)
+		{
+			Assert::AreEqual(1, isValidCourseCode("PROG71990"));
+		}
+
+		TEST_METHOD(Test02_LowerCaseValid_StoredAsCapitals)
+		{
+			char code[20] = "prog71990";
+
+			Assert::AreEqual(1, isValidCourseCode(code));
+			normalizeCourseCode(code);
+			Assert::AreEqual(0, strcmp(code, "PROG71990"));
+		}
+
+		TEST_METHOD(Test03_TooShort_Invalid)
+		{
+			Assert::AreEqual(0, isValidCourseCode("CS1"));
+		}
+
+		TEST_METHOD(Test04_TooLong_Invalid)
+		{
+			Assert::AreEqual(0, isValidCourseCode("PROG719901234"));
+		}
+
+		TEST_METHOD(Test05_Space_Invalid)
+		{
+			Assert::AreEqual(0, isValidCourseCode("PROG 7199"));
+		}
+
+		TEST_METHOD(Test06_Symbol_Invalid)
+		{
+			Assert::AreEqual(0, isValidCourseCode("PROG-7199"));
+		}
+
+		TEST_METHOD(Test07_Empty_Invalid)
+		{
+			Assert::AreEqual(0, isValidCourseCode(""));
+		}
+	};
+
+	//test cases given by Dubem #8 to #12: student ID
+
+	TEST_CLASS(StudentIdValidationTests)
+	{
+	public:
+
+		TEST_METHOD(Test08_LowestId_Valid)
+		{
+			Assert::AreEqual(1, isValidStudentId(1));
+		}
+
+		TEST_METHOD(Test09_HighestId_Valid)
+		{
+			Assert::AreEqual(1, isValidStudentId(9999999));
+		}
+
+		TEST_METHOD(Test10_Zero_Invalid)
+		{
+			Assert::AreEqual(0, isValidStudentId(0));
+		}
+
+		TEST_METHOD(Test11_OneAboveHighest_Invalid)
+		{
+			Assert::AreEqual(0, isValidStudentId(10000000));
+		}
+
+		TEST_METHOD(Test12_Negative_Invalid)
+		{
+			Assert::AreEqual(0, isValidStudentId(-5));
+		}
+	};
+
+	//test cases given by Dubem #13 to #16: names
+
+	TEST_CLASS(NameValidationTests)
+	{
+	public:
+
+		TEST_METHOD(Test13_Hyphen_Valid)
+		{
+			Assert::AreEqual(1, isValidName("Mary-Jane"));
+		}
+
+		TEST_METHOD(Test14_Apostrophe_Valid)
+		{
+			Assert::AreEqual(1, isValidName("O'Brien"));
+		}
+
+		TEST_METHOD(Test15_Digit_Invalid)
+		{
+			Assert::AreEqual(0, isValidName("Anne2"));
+		}
+
+		TEST_METHOD(Test16_Empty_Invalid)
+		{
+			Assert::AreEqual(0, isValidName(""));
+		}
 	};
 }
