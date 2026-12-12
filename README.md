@@ -43,7 +43,7 @@ A console program in C that manages student records and grades. Student records 
 | Dubem Mezzu Obinna-Esiowu | Validation (names, student ID, course code, score 0 to 100), search by ID and name, update student information, display all students with grades, student file loading and saving, this README, final zip check |
 | Samuel Sesay | Integration and merging, add student, deleting a student, validation of characters in the id of adding and deleting students, divided the tasks among the group members, testing for vanshika's functions |
 | Sarah Mukhtaramed Shaikh | Main menu options, Student averages, automated tests for Dubem's functions |
-| Vanshika Arora | Grade records: record a grade, update a grade, reading grade lines |
+| Vanshika Arora | Grade records: record a grade, update a grade, reading grade lines, grade invalid input checks, Test cases for adding a student and removing a student, editing and finalizing README|
 
 ## Source files
 
@@ -86,5 +86,23 @@ Each row can be run by typing the input into the running program.
 | 20 | Search by ID | An ID that does not exist | "No student with ID ... exists." |
 | 21 | Display all | Student with no grades | Row, then "No grades recorded." |
 | 22 | Display all | Student with grades | Row, then Assignments and Tests lines |
+| 23 | Add student | ID 104, first name Charlisle, last name Cullen	Student saved, file goes from 3 to 4 lines |
+| 24 | Add student | ID 101 (already exists), then 104 | Verifies ID still exits, asks again, only 104 is added and 101 is still Sarah |
+| 25 | Add student | 12abc, then 104 | Rejected, asks again, ID 12 is never saved |
+| 26 | Add student | 0, then 104 | Rejected, asks again, ID 0 is never saved |
+| 27 | Add student | 5005 extra, then 104 | Whole line rejected, 5005 is not saved |
+| 28 | Remove student | Option 1, ID 102 (middle) | Student removed, 2 lines left, 101 and 103 remain |
+| 29 | Remove student | Option 1, ID 101 (first) | Student removed, 2 lines left |
+| 30 | Remove student | Option 1, ID 103 (last)	Student removed, 2 lines left | 
+| 31 | Remove student | File with only student 400, option 1, ID 400 | Student removed, file is empty |
+| 32 | Remove student | Option 2 (cancel) | "Student removal cancelled", file unchanged (3 lines) |
+| 33 | Remove student | Option 1, ID 999, then option 1, ID 101	| First ID not found, back to the menu, then 101 is removed | 
+| 34 | Remove student | abc, then 2	"Invalid input! Enter numbers only", menu appears again, nothing removed |
+| 35 | Remove student | students.txt does not exist, option 1, ID 101 | "Unable to open student file.", no file is created |
+| 36 | Remove student | Option 1, ID abc, then 102 | Asks again, then 102 is removed |
+| 37 | Marks | 80, 50, 100, 0 | Accepted |
+| 38 | Marks | -5 | Rejected |
+| 39 | Marks | 105 | Rejected |
+| 40 | Grade file | Student 101, assignments 80 and 90, tests 70 and 85 | Saved to the file and read back with the same values |
 
 The same table is in `Test_Cases_Dubem.docx`.

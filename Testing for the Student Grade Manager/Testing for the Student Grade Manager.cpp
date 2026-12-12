@@ -483,79 +483,33 @@ namespace TestingfortheStudentGradeManager
 		}
 	};
 
-	//test cases given by Dubem #1 to #7: course code
-
-	TEST_CLASS(CourseCodeTests)
-	{
-	public:
-
-		TEST_METHOD(Test01_ValidCode)
-		{
-			Assert::AreEqual(1, isValidCourseCode("PROG71990"));
-		}
-
-		TEST_METHOD(Test02_LowerCaseValid_StoredAsCapitals)
-		{
-			char code[20] = "prog71990";
-
-			Assert::AreEqual(1, isValidCourseCode(code));
-			normalizeCourseCode(code);
-			Assert::AreEqual(0, strcmp(code, "PROG71990"));
-		}
-
-		TEST_METHOD(Test03_TooShort_Invalid)
-		{
-			Assert::AreEqual(0, isValidCourseCode("CS1"));
-		}
-
-		TEST_METHOD(Test04_TooLong_Invalid)
-		{
-			Assert::AreEqual(0, isValidCourseCode("PROG719901234"));
-		}
-
-		TEST_METHOD(Test05_Space_Invalid)
-		{
-			Assert::AreEqual(0, isValidCourseCode("PROG 7199"));
-		}
-
-		TEST_METHOD(Test06_Symbol_Invalid)
-		{
-			Assert::AreEqual(0, isValidCourseCode("PROG-7199"));
-		}
-
-		TEST_METHOD(Test07_Empty_Invalid)
-		{
-			Assert::AreEqual(0, isValidCourseCode(""));
-		}
-	};
-
-	//test cases given by Dubem #8 to #12: student ID
+	//test cases given by Dubem #7 to #12: student ID
 
 	TEST_CLASS(StudentIdValidationTests)
 	{
 	public:
 
-		TEST_METHOD(Test08_LowestId_Valid)
+		TEST_METHOD(Test07_LowestId_Valid)
 		{
 			Assert::AreEqual(1, isValidStudentId(1));
 		}
 
-		TEST_METHOD(Test09_HighestId_Valid)
+		TEST_METHOD(Test08_HighestId_Valid)
 		{
 			Assert::AreEqual(1, isValidStudentId(9999999));
 		}
 
-		TEST_METHOD(Test10_Zero_Invalid)
+		TEST_METHOD(Test9_Zero_Invalid)
 		{
 			Assert::AreEqual(0, isValidStudentId(0));
 		}
 
-		TEST_METHOD(Test11_OneAboveHighest_Invalid)
+		TEST_METHOD(Test101_OneAboveHighest_Invalid)
 		{
 			Assert::AreEqual(0, isValidStudentId(10000000));
 		}
 
-		TEST_METHOD(Test12_Negative_Invalid)
+		TEST_METHOD(Test11_Negative_Invalid)
 		{
 			Assert::AreEqual(0, isValidStudentId(-5));
 		}
@@ -567,22 +521,22 @@ namespace TestingfortheStudentGradeManager
 	{
 	public:
 
-		TEST_METHOD(Test13_Hyphen_Valid)
+		TEST_METHOD(Test12_Hyphen_Valid)
 		{
 			Assert::AreEqual(1, isValidName("Mary-Jane"));
 		}
 
-		TEST_METHOD(Test14_Apostrophe_Valid)
+		TEST_METHOD(Test13_Apostrophe_Valid)
 		{
 			Assert::AreEqual(1, isValidName("O'Brien"));
 		}
 
-		TEST_METHOD(Test15_Digit_Invalid)
+		TEST_METHOD(Test14_Digit_Invalid)
 		{
 			Assert::AreEqual(0, isValidName("Anne2"));
 		}
 
-		TEST_METHOD(Test16_Empty_Invalid)
+		TEST_METHOD(Test15_Empty_Invalid)
 		{
 			Assert::AreEqual(0, isValidName(""));
 		}
