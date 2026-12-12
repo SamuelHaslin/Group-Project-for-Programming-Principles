@@ -62,61 +62,85 @@ A console program in C that manages student records and grades. Student records 
 
 Each row can be run by typing the input into the running program.
 
-| # | Where | Input | Expected result |
+here is the new version to past in: 
+ 
+includes both manual tests--that can be run by typing the input into the running program--and automated tests.
+ 
+| # | Where | Input | Expected result | Manual |
 |---|---|---|---|
-| 1 | Student ID | `1` | Valid |
-| 2 | Student ID | `9999999` | Valid |
-| 3 | Student ID | `0` | Invalid |
-| 4 | Student ID | `10000000` | Invalid |
-| 5 | Student ID | `-5` | Invalid |
-| 6 | Name | `Mary-Jane` | Valid |
-| 7 | Name | `O'Brien` | Valid |
-| 8 | Name | `Anne2` | Invalid (digit) |
-| 9 | Name | empty | Invalid |
-| 10 | Score | `0` | Accepted |
-| 11 | Score | `100` | Accepted |
-| 12 | Score | `85.5` | Accepted |
-| 13 | Score | `101` | Rejected, asks again |
-| 14 | Score | `-1` | Rejected, asks again |
-| 15 | Score | `abc` | Rejected, asks again |
-| 16 | Main menu | `abc` | Error shown once, menu appears again |
-| 17 | Main menu | `10` | "select a number from 1 to 9" |
-| 18 | Main menu | `-1` | "Negative numbers are not allowed" |
-| 19 | Search by ID | `abc`, then a real ID | Asks again, then finds the student |
-| 20 | Search by ID | An ID that does not exist | "No student with ID ... exists." |
-| 21 | Display all | Student with no grades | Row, then "No grades recorded." |
-| 22 | Display all | Student with grades | Row, then Assignments and Tests lines |
-| 23 | Register assignment grades | Existing student ID; assignment grades `80`, `90` | Both grades are accepted and saved for that student. |
-| 24 | Register test grades | Existing student ID; test grades `70`, `85` | Both grades are accepted and saved for that student. |
-| 25 | Grade entry | `0` | Accepted as the lowest allowed grade. |
-| 26 | Grade entry | `100` | Accepted as the highest allowed grade. |
-| 27 | Grade entry | `101` | Rejected; program asks for the grade again. |
-| 28 | Grade entry | `-1` | Rejected as a grade and asks again, unless `-1` is the documented cancel option. |
-| 29 | Grade entry | `abc` | Rejected as non-numeric input; program asks for a valid grade. |
-| 30 | Save and read grade record | Register assignment and test grades, then read the student's grade record | The saved grades can be read back and belong to the correct student ID. |
-| 31 | Assignment average | Assignment grades: `80`, `90` | Assignment average is `85`. |
-| 32 | Test average | Test grades: `60`, `80`, `100` | Test average is `80`. |
-| 33 | Overall average | Assignments: `80`, `90`; tests: `60`, `80`, `100` | Overall average is `82` (total `410` divided by `5` grades). |
-| 34 | Student with no assignment grades | Student has no recorded assignment grades | Program avoids division by zero and displays an appropriate no-assignment-grades message. |
-| 35 | Student with no test grades | Student has no recorded test grades | Program avoids division by zero and displays an appropriate no-test-grades message. |
-| 36 | Student with no grades | Student has no recorded assignment or test grades | Program displays an appropriate no-grades message and does not calculate an average. |
-| 23 | Add student | ID 104, first name Charlisle, last name Cullen	Student saved, file goes from 3 to 4 lines |
-| 24 | Add student | ID 101 (already exists), then 104 | Verifies ID still exits, asks again, only 104 is added and 101 is still Sarah |
-| 25 | Add student | 12abc, then 104 | Rejected, asks again, ID 12 is never saved |
-| 26 | Add student | 0, then 104 | Rejected, asks again, ID 0 is never saved |
-| 27 | Add student | 5005 extra, then 104 | Whole line rejected, 5005 is not saved |
-| 28 | Remove student | Option 1, ID 102 (middle) | Student removed, 2 lines left, 101 and 103 remain |
-| 29 | Remove student | Option 1, ID 101 (first) | Student removed, 2 lines left |
-| 30 | Remove student | Option 1, ID 103 (last)	Student removed, 2 lines left | 
-| 31 | Remove student | File with only student 400, option 1, ID 400 | Student removed, file is empty |
-| 32 | Remove student | Option 2 (cancel) | "Student removal cancelled", file unchanged (3 lines) |
-| 33 | Remove student | Option 1, ID 999, then option 1, ID 101	| First ID not found, back to the menu, then 101 is removed | 
-| 34 | Remove student | abc, then 2	"Invalid input! Enter numbers only", menu appears again, nothing removed |
-| 35 | Remove student | students.txt does not exist, option 1, ID 101 | "Unable to open student file.", no file is created |
-| 36 | Remove student | Option 1, ID abc, then 102 | Asks again, then 102 is removed |
-| 37 | Marks | 80, 50, 100, 0 | Accepted |
-| 38 | Marks | -5 | Rejected |
-| 39 | Marks | 105 | Rejected |
-| 40 | Grade file | Student 101, assignments 80 and 90, tests 70 and 85 | Saved to the file and read back with the same values |
-
-The same table is in `Test_Cases_Dubem.docx`.
+| 1 | Score | `85.5` | Accepted |
+| 2 | Score | `101` | Rejected, asks again |
+| 3 | Score | `-1` | Canceled |
+| 4 | Score | `abc` | Rejected, asks again |
+| 5 | Main menu | `abc` | Error shown once, menu appears again |
+| 6 | Main menu | `10` | "select a number from 1 to 9" |
+| 7 | Main menu | `-1` | "Negative numbers are not allowed" |
+| 8 | Search by ID | `abc`, then a real ID | Asks again, then finds the student |
+| 9 | Search by ID | An ID that does not exist | "No student with ID ... exists." |
+| 10 | Display all | Student with no grades | Row, then "No grades recorded." |
+| 11 | Display all | Student with grades | Row, then Assignments and Tests lines |
+| 12 | Register assignment grades | Existing ID; grades `80`, `90` | Both grades accepted and saved |
+| 13 | Register test grades | Existing ID; grades `70`, `85` | Both grades accepted and saved |
+| 14 | Assignment average | Grades `80`, `90` | Average is `85` |
+| 15 | Test average | Grades `60`, `80`, `100` | Average is `80` |
+| 16 | Overall average | Assignments `80`, `90`; tests `60`, `80`, `100` | Average is `82` (`410` / `5`) |
+| 17 | No assignment grades | Student has none | No-assignment-grades message, no division by zero |
+| 18 | No test grades | Student has none | No-test-grades message, no division by zero |
+| 19 | No grades at all | Student has none | No-grades message, no average calculated |
+ 
+| # | Where | Input | Expected result | Automated | 
+|---|---|---|---|
+| 20 | Student ID | `1` | Valid |
+| 21 | Student ID | `9999999` | Valid |
+| 22 | Student ID | `0` | Invalid |
+| 23 | Student ID | `10000000` | Invalid |
+| 24 | Student ID | `-5` | Invalid |
+| 25 | Name | `Mary-Jane` | Valid |
+| 26 | Name | `O'Brien` | Valid |
+| 27 | Name | `Anne2` | Invalid (digit) |
+| 28 | Name | empty | Invalid |
+| 29 | Score | `0` | Accepted |
+| 30 | Score | `100` | Accepted |
+| 31 | Save and read grades | Save assignment and test grades, read them back | Same grades, same student ID |
+| 32 | Search by ID | `102` in a file with `101`, `102`, `103` | Found: Ali Khan |
+| 33 | Search by ID | `999` (not in the file) | Not found |
+| 34 | Search by ID | `students.txt` missing, ID `101` | Not found, no crash |
+| 35 | Search by name | `Maria`, `Lopez` | Found, ID `103` |
+| 36 | Search by name | `sarah`, `SHAIKH` | Not found (case sensitive) |
+| 37 | Search by name | `Sarah`, `Khan` | Not found |
+| 38 | Search by name | `John`, `Smith` | Not found |
+| 39 | Update student | ID `102`, names `Omar`, `Ahmed` | Updated to Omar Ahmed |
+| 40 | Update student | ID `102`, names `Omar`, `Ahmed` | Others unchanged, still 3 lines |
+| 41 | Update student | ID `999` | "Not found", nothing changed |
+| 42 | Update student | ID `102`, first name `Omar1` | Rejected, old name Ali kept |
+| 43 | Update student | ID `102`, first name empty | Rejected |
+| 44 | Update student | `students.txt` missing, ID `102` | File error |
+| 45 | Update student | Line 2 is `abc def ghi`, ID `101` | File error, file keeps 3 lines |
+| 46 | Read grade line | `101 2 80.00 90.50 101 1 70.00` | Read correctly |
+| 47 | Read grade line | File with two lines | Both read, third read finds nothing |
+| 48 | Read grade line | `101 2 80 90101 0` | Not read (numbers stuck together) |
+| 49 | Read grade line | `101 21` | Not read (too many grades) |
+| 50 | Read grade line | Empty file | Nothing read |
+| 51 | Update one grade | Change second assignment grade to `95` | Only that grade changes |
+| 52 | Load all students | File with `101`, `102`, `103` | 3 loaded, list complete |
+| 53 | Load all students | Empty file | 0 loaded, list complete |
+| 54 | Load all students | `students.txt` missing | Fails (returns `-1`) |
+| 55 | Load all students | Line 2 is `abc def ghi` | Stops after 1, list incomplete |
+| 56 | Save then load students | Save `201 Eva Green`, `202 Tom Brown` | Same 2 students loaded |
+| 57 | Add student | `104`, `Charlisle`, `Cullen` | Saved, file goes from 3 to 4 lines |
+| 58 | Add student | `101` (exists), then `104` | Asks again, only `104` added |
+| 59 | Add student | `12abc`, then `104` | Rejected, `12` never saved |
+| 60 | Add student | `0`, then `104` | Rejected, `0` never saved |
+| 61 | Add student | `5005 extra`, then `104` | Whole line rejected, `5005` not saved |
+| 62 | Remove student | Option `1`, ID `102` (middle) | Removed, 2 lines left |
+| 63 | Remove student | Option `1`, ID `101` (first) | Removed, 2 lines left |
+| 64 | Remove student | Option `1`, ID `103` (last) | Removed, 2 lines left |
+| 65 | Remove student | Only student `400`, option `1`, ID `400` | Removed, file empty |
+| 66 | Remove student | Option `2` (cancel) | File unchanged (3 lines) |
+| 67 | Remove student | Option `1`, ID `999`, then option `1`, ID `101` | Not found, back to menu, `101` removed |
+| 68 | Remove student | `abc` at the menu, then `2` | Menu again, nothing removed |
+| 69 | Remove student | `students.txt` missing, option `1`, ID `101` | "Unable to open student file.", no file created |
+| 70 | Remove student | Option `1`, ID `abc`, then `102` | Asks again, then `102` removed |
+| 71 | Grade registration | `-5` | Rejected |
+| 72 | Grade registration | `105` | Rejected |
+ 
