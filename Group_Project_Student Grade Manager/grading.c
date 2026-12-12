@@ -401,6 +401,7 @@ void writeGradeLine(FILE* ptr, int id, int assignCount, float assignGrades[],
 	fprintf(ptr, "\n");
 }
 
+//Done by Sarah
 // Menu option 5
 void showStudentAverage(void)
 {
@@ -507,6 +508,7 @@ void showStudentAverage(void)
 		(float)(assignSum + testSum) / (assignCount + testCount));
 }
 
+//done by Sarah
 // Menu option 8
 void updateStudentGrade(void)
 {

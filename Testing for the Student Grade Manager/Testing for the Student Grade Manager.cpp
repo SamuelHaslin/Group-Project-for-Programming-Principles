@@ -1,4 +1,4 @@
-#include "pch.h"
+// made by Sarah
 #include "CppUnitTest.h"
 #include <stdio.h>
 #include <string.h>
@@ -26,7 +26,6 @@ using namespace Microsoft::VisualStudio::CppUnitTestFramework;
 
 namespace TestingfortheStudentGradeManager
 {
-	// ---------- Helper functions ----------
 
 	// Makes a fresh students.txt with three known students
 	void createStudentFile()
@@ -88,7 +87,7 @@ namespace TestingfortheStudentGradeManager
 		}
 	}
 
-	// ---------- Search by ID (issue item 2) ----------
+	//Search by ID
 
 	TEST_CLASS(SearchByIdTests)
 	{
@@ -124,7 +123,7 @@ namespace TestingfortheStudentGradeManager
 		}
 	};
 
-	// ---------- Search by name (issue item 2) ----------
+	//Search by name
 
 	TEST_CLASS(SearchByNameTests)
 	{
@@ -167,7 +166,7 @@ namespace TestingfortheStudentGradeManager
 		}
 	};
 
-	// ---------- Update student information (issue item 3) ----------
+	//Update student information
 
 	TEST_CLASS(UpdateStudentTests)
 	{
@@ -248,9 +247,8 @@ namespace TestingfortheStudentGradeManager
 		}
 	};
 
-	// ---------- Update student grades (issue item 3) ----------
-	// updateStudentGrade waits for typing, so these tests check the
-	// functions it uses to read and write the grade file.
+	//Update student grades
+	// updateStudentGrade needs typing, so these tests check the file read/write functions it uses.
 
 	TEST_CLASS(GradeFileTests)
 	{
@@ -355,8 +353,7 @@ namespace TestingfortheStudentGradeManager
 
 		TEST_METHOD(UpdateOneGrade_OnlyThatGradeChanges)
 		{
-			// Same steps as updateStudentGrade: read a line, change one
-			// grade, write the line back, read it again.
+			// Same steps as updateStudentGrade: read a line, change one grade, write the line back, read it again.
 			FILE* filePtr = NULL;
 			int id = 0;
 			int assignCount = 0;
@@ -387,9 +384,8 @@ namespace TestingfortheStudentGradeManager
 		}
 	};
 
-	// ---------- Loading all students (the data behind Display All, item 4) ----------
-	// displayAllStudents only prints, so these tests check loadStudents,
-	// which gives it the list of students.
+	//Loading all students
+	// displayAllStudents only prints, so these tests check loadStudents, which gives it the list of students.
 
 	TEST_CLASS(LoadStudentsTests)
 	{
@@ -468,7 +464,7 @@ namespace TestingfortheStudentGradeManager
 		}
 	};
 
-	// ---------- Dubem's test cases #1 to #7: course code ----------
+	//test cases given by Dubem #1 to #7: course code
 
 	TEST_CLASS(CourseCodeTests)
 	{
@@ -514,7 +510,7 @@ namespace TestingfortheStudentGradeManager
 		}
 	};
 
-	// ---------- Dubem's test cases #8 to #12: student ID ----------
+	//test cases given by Dubem #8 to #12: student ID
 
 	TEST_CLASS(StudentIdValidationTests)
 	{
@@ -546,7 +542,7 @@ namespace TestingfortheStudentGradeManager
 		}
 	};
 
-	// ---------- Dubem's test cases #13 to #16: names ----------
+	//test cases given by Dubem #13 to #16: names
 
 	TEST_CLASS(NameValidationTests)
 	{
